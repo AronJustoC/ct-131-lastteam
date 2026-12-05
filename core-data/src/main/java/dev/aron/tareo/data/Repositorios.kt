@@ -78,6 +78,8 @@ class AttendanceRepository(private val dao: AttendanceDao) {
     suspend fun registrarSalida(asistenciaId: Long, salidaReal: LocalDateTime, evidencia: String? = null) =
         dao.actualizarSalida(asistenciaId, salidaReal, evidencia)
 
+    fun aDominio(e: AttendanceEntity): Asistencia = e.toDomain()
+
     private fun AttendanceEntity.toDomain() = Asistencia(
         id = id,
         trabajadorId = trabajadorId,
