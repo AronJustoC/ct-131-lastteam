@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tareo en obra · Demo</title>
+<style>
+  :root {
+    --navy: #12233A;
+    --ink: #1B2430;
+    --muted: #4A5566;
+    --line: #D5DCE6;
+    --paper: #F5F7FA;
+    --accent: #1F5FAD;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+    background: #FFFFFF;
+    line-height: 1.55;
+  }
+  main { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+  header.hero {
+    background: var(--navy);
+    color: #FFFFFF;
+    padding: 56px 20px 48px;
+  }
+  header.hero h1 { margin: 0 auto; max-width: 1040px; font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.15; }
+  header.hero p { margin: 10px auto 0; max-width: 1040px; font-size: 1.15rem; opacity: 0.92; }
+  section { padding: 44px 0; border-bottom: 1px solid var(--line); }
+  section:last-of-type { border-bottom: 0; }
+  h2 { font-size: 1.5rem; margin: 0 0 18px; color: var(--navy); }
+  ul.problem { margin: 0; padding-left: 22px; }
+  ul.problem li { margin-bottom: 10px; }
+  ol.flow {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+  }
+  ol.flow li {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--navy);
+    color: #FFFFFF;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .step-title { display: block; font-weight: 700; color: var(--navy); }
+  .step-desc { display: block; font-size: 0.95rem; color: var(--muted); margin-top: 4px; }
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .gallery figure { margin: 0; }
+  .gallery img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+  }
+  .gallery figcaption { margin-top: 8px; font-size: 0.95rem; color: var(--muted); }
+  .note {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    padding: 14px 18px;
+    border-radius: 6px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  footer {
+    background: var(--navy);
+    color: #FFFFFF;
+    padding: 22px 20px;
+    font-size: 0.95rem;
+  }
+  footer p { margin: 0 auto; max-width: 1040px; }
+  @media (max-width: 860px) {
+    ol.flow { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .gallery { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <h1>Tareo en obra · Demo</h1>
+  <p>Control de asistencia para obra con horas decimales</p>
+</header>
+
+<main>
+  <section aria-labelledby="problema">
+    <h2 id="problema">Problema</h2>
+    <ul class="problem">
+      <li>La asistencia se anota en cuadernos que se pierden.</li>
+      <li>Los minutos mal anotados se convierten en diferencias de pago.</li>
+      <li>El cierre de jornada se reconstruye a mano.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="flujo">
+    <h2 id="flujo">Flujo de uso</h2>
+    <ol class="flow">
+      <li><span class="step-num">1</span><span class="step-title">Inicio</span><span class="step-desc">Abrir la jornada.</span></li>
+      <li><span class="step-num">2</span><span class="step-title">Personal</span><span class="step-desc">Registrar al trabajador.</span></li>
+      <li><span class="step-num">3</span><span class="step-title">Ingreso</span><span class="step-desc">Identificar y capturar foto y hora.</span></li>
+      <li><span class="step-num">4</span><span class="step-title">Salida</span><span class="step-desc">Registrar la hora de salida.</span></li>
+      <li><span class="step-num">5</span><span class="step-title">Cierre</span><span class="step-desc">Horas decimales y exportar CSV o XLSX.</span></li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="capturas">
+    <h2 id="capturas">Capturas reales</h2>
+    <ul class="gallery">
+      <li>
+        <figure>
+          <img src="../img/01-inicio.png" alt="Pantalla de inicio de la app">
+          <figcaption>Inicio</figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure>
+          <img src="../img/02-personal.png" alt="Pantalla de registro de personal">
+          <figcaption>Registro de personal</figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure>
+          <img src="../img/03-personal-llenado.png" alt="Formulario de personal con datos ficticios cargados">
+          <figcaption>Datos cargados (ficticios)</figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure>
+          <img src="../img/05-ingreso.png" alt="Pantalla de ingreso con identificación">
+          <figcaption>Ingreso: identificación</figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure>
+          <img src="../img/06-ingreso-busqueda.png" alt="Búsqueda de trabajador por nombre en ingreso">
+          <figcaption>Búsqueda por nombre</figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure>
+          <img src="../img/07-captura.png" alt="Captura con hora programada frente a hora real">
+          <figcaption>Captura: hora programada vs real</figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure>
+          <img src="../img/08-tras-captura.png" alt="Asistencia registrada tras la captura">
+          <figcaption>Asistencia registrada</figcaption>
+        </figure>
+      </li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="nota">
+    <p class="note">Datos de prueba ficticios. Sin backend: todo corre en el dispositivo.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Repositorio: ct-131-lastteam</p>
+</footer>
+</body>
+</html>

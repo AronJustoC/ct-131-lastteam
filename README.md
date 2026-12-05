@@ -7,77 +7,155 @@
 
 Aplicación Android para residentes de obra, supervisores y jefes de cuadrilla que necesitan llevar el tareo diario del personal sin depender de cuadernos ni planillas manuales.
 
+
+![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84) ![Kotlin](https://img.shields.io/badge/Kotlin-2.2.10-7F52FF) ![Compose](https://img.shields.io/badge/Jetpack%20Compose-Material3-4285F4) ![IA](https://img.shields.io/badge/IA%20entrenada-ninguna-lightgrey)
+
 ## 1. Problema e impacto
 
-- **El problema real:** en obra, la asistencia se anota en cuadernos o hojas de cálculo que se pierden, duplican o se llenan tarde. Al cierre de jornada hay que reconstruir quién ingresó, quién salió y cuántas horas corresponden, y los errores de minutos se convierten en diferencias de pago.
-- **Para quién es:** residentes y supervisores de obra, jefes de cuadrilla y personal administrativo que consolida el tareo del día.
-- **Qué cambia con ella:** antes el control se hacía en papel y se pasaba a planilla por la noche; ahora cada ingreso y salida se registra en el momento, cada trabajador queda con un estado visible (presente, provisional, observado) y las horas se muestran en formato decimal para facilitar el cierre y la revisión.
+### 🔎 Cómo se investigó
+
+| Paso | Método |
+|---|---|
+| 1 | Observar el tareo en papel / planilla |
+| 2 | Listar los pasos del cierre de jornada |
+| 3 | Ubicar dónde se pierden minutos |
+| 4 | Convertir cada pérdida en una regla de la app |
+
+> Fuente de los hallazgos: **supuesto a validar**. No hay entrevistas ni mediciones de campo en el repo.
+
+| Hallazgo | Fuente |
+|---|---|
+| El tareo se anota en cuaderno y se pasa a planilla después | Supuesto a validar |
+| Minutos de tardanza y refrigerio se calculan a mano | Supuesto a validar |
+| Horas en formato 7:48 generan error al pasar a decimal (7.80) | Regla de negocio del código (`Calculo.kt`) |
+| Sin evidencia de quién ingresó | Supuesto a validar |
+
+### ⏱️ Antes vs después
+
+```mermaid
+flowchart LR
+  subgraph Antes
+    A1[Anotar en papel] --> A2[Pasar a planilla de noche] --> A3[Calcular horas a mano] --> A4[Corregir errores]
+  end
+  subgraph Despues
+    D1[Identificar] --> D2[Capturar foto] --> D3[Horas automáticas] --> D4[Cierre y exportar]
+  end
+```
+
+### 📱 Por qué app móvil
+
+| Criterio | 📱 Móvil | 💻 Web | 📄 Papel |
+|---|---|---|---|
+| Control en obra, sin computadora | Sí | No | Sí |
+| Registro en el momento | Sí | Parcial | Sí |
+| Cámara como evidencia | Sí | Parcial | No |
+| Poca conectividad | Sí (datos locales) | No | Sí |
+| Cálculo automático de horas | Sí | Sí | No |
 
 ## 2. Cómo probar la solución
 
-- **Enlace o canal de prueba:** aplicación Android instalable desde este repositorio (no requiere backend). Se prueba levantando el APK debug en un emulador o dispositivo.
-- **Acceso:** no usa usuario ni clave; todos los datos son de prueba y se ingresan manualmente.
-- **Caso de uso principal, paso a paso:**
-  1. Abrir la app en el emulador o dispositivo e ir a **Personal**.
-  2. Registrar un trabajador de prueba (nombre, documento y puesto ficticios).
-  3. Volver a **Inicio**, tocar **Ingreso** y seleccionar al trabajador. Repetir con **Salida**.
-  4. Abrir **Cierre de jornada** y revisar el resumen: trabajadores activos, registros provisionales y horas decimales del día.
-- **Qué hace la solución con la información:** no solo muestra datos; guía el registro (identificación manual, marcado de ingreso/salida, estado provisional y verificación de EPP), calcula las horas decimales y deja el cierre listo para que la persona lo revise y confirme.
-- **Ejecución local:**
-  - Requisitos: JDK 17, Android SDK con `compileSdk 37` y un emulador o dispositivo con Android 8.0 (API 26) o superior.
-  - `minSdk 26`, `targetSdk 36`.
-  - Compilar: `./gradlew assembleDebug`
-  - Pruebas unitarias: `./gradlew testDebugUnitTest`
-  - Instalar en un emulador o dispositivo conectado: `./gradlew installDebug` (o `adb install -r app/build/outputs/apk/debug/app-debug.apk`).
-  - No requiere variables de entorno ni claves: la app funciona con datos de prueba locales.
+```mermaid
+flowchart LR
+  I[Inicio] --> P[Personal] --> G[Ingreso: identificar y capturar] --> S[Salida] --> C[Cierre]
+```
+
+1. Instalar la app (flavor `demoDebug` o `standardDebug`).
+2. **Personal**: registrar un trabajador ficticio.
+3. **Ingreso**: buscarlo, identificarlo y capturar la foto.
+4. **Salida**: marcar la salida.
+5. **Cierre**: revisar horas decimales y confirmar.
+
+| Dato | Valor |
+|---|---|
+| Acceso | Sin usuario ni clave |
+| Datos | Ficticios, locales |
+| Requisitos | JDK 17, SDK `compileSdk 37`, Android 8.0+ |
+
+```bash
+./gradlew --no-daemon testDebugUnitTest assembleDebug
+./gradlew installDemoDebug      # demo
+./gradlew installStandardDebug  # estándar
+```
 
 ## 3. Modelos de IA y flujos
 
-- **Modelos de IA:** esta versión no usa modelos de IA ni servicios de inferencia. Todo el procesamiento ocurre localmente en el dispositivo.
-- **Flujos de la app:**
-  - **Identificación manual:** el usuario elige o registra al trabajador; no hay reconocimiento automático de personas.
-  - **Ingreso / salida:** cada movimiento queda asociado a un trabajador y a la jornada del día.
-  - **Estado provisional:** permite marcar registros que todavía deben confirmarse (por ejemplo, datos incompletos o por validar) para revisarlos antes del cierre.
-  - **EPP:** lista de verificación de equipo de protección personal para reforzar el control en obra.
-- **Cómo se verifica el resultado:** cada registro muestra de dónde sale (trabajador, movimiento y hora), y el resumen de cierre permite contrastar los registros antes de dar la jornada por válida.
-- **Quién decide al final:** la app ordena y calcula, pero el supervisor mantiene la decisión de confirmar, corregir o anular un registro; la herramienta no reemplaza su criterio.
+> 🚫 **Sin modelo de IA entrenado.** Todo es determinista y local.
+
+| Flujo | Regla | Código |
+|---|---|---|
+| Cálculo de horas | Minutos a decimal: 7 h 48 min = 7.80 | `Calculo.kt` |
+| Tolerancia | ±5 min | `Jornada.toleranciaMin` |
+| Refrigerio | 12:00 a 13:00 no computable (jornada diurna) | `Jornada.DIURNA` |
+| Validación de jornada | Total semanal debe ser 48 h | `ValidacionJornada.kt` |
+| Excepciones | Texto interpretado por reglas | `InterpreteExcepciones.kt` |
+| Exportación | Cierre a CSV / XLSX | `ExportadorCierre*.kt` |
+
+| Componente opcional | Estado |
+|---|---|
+| Dictado por voz (excepciones) | Usa el `SpeechRecognizer` de Android del dispositivo; el texto siempre se revisa antes de interpretar |
+| Servicio local whisper | Solo aparece en `docs/plan-final.md` como plan. **No está integrado en el código** |
+
+El supervisor confirma, corrige o anula cada registro.
 
 ## 4. Arquitectura
 
-El proyecto está dividido en módulos con responsabilidades separadas:
+```mermaid
+flowchart TD
+  app[app: navegación, pantallas, ViewModels] --> ui[core-ui: tema y componentes]
+  app --> data[core-data: Room, repositorios]
+  app --> dom[core-domain: reglas y cálculo]
+  data --> dom
+```
 
-- **`app`:** punto de entrada Android, navegación, pantallas Compose y ViewModels de la interfaz. Orquesta los flujos de asistencia y cierre.
-- **`core-domain`:** modelos y reglas de negocio del tareo (trabajadores, movimientos, estados y cálculo de horas decimales). No depende de Android ni de la base de datos.
-- **`core-data`:** persistencia y repositorios. Implementa el almacenamiento local con Room y expone los datos al dominio y a la app.
-- **`core-ui`:** componentes y tema Compose reutilizables (chips de estado, tarjetas, colores y tipografía) compartidos entre pantallas.
+```mermaid
+flowchart LR
+  UI[Compose] --> VM[ViewModel Hilt] --> Repo[Repositorio] --> DB[(Room)]
+  VM --> Dom[Reglas de dominio]
+```
+
+| Tecnología | Versión |
+|---|---|
+| Kotlin | 2.2.10 |
+| Android Gradle Plugin | 9.4.1 |
+| Compose BOM / Material3 | 2026.09.00 |
+| Room | 2.8.5 |
+| Hilt | 2.59 |
+| KSP | 2.3.12 |
+| CameraX | 1.4.2 |
+| minSdk / targetSdk / compileSdk | 26 / 36 / 37 |
 
 ## 5. Componentes reutilizados y licencias
 
-La solución se construyó durante el hackathon sobre librerías abiertas. El equipo responde por las licencias de lo que usa.
-
 | Componente | Versión | Licencia |
 |---|---|---|
-| Jetpack Compose (BOM) | 2026.09.00 | Apache 2.0 |
-| Material3 (`androidx.compose.material3`) | vía Compose BOM | Apache 2.0 |
-| Navigation Compose | 2.10.2 | Apache 2.0 |
-| Room (`room-runtime`, `room-ktx`, `room-compiler`) | 2.8.5 | Apache 2.0 |
-| Hilt (`hilt-android`, `hilt-compiler`) | 2.59 | Apache 2.0 |
-| Hilt Navigation Compose | 1.3.0 | Apache 2.0 |
-| KSP (Kotlin Symbol Processing) | 2.3.12 | Apache 2.0 |
-| Kotlin | 2.2.10 | Apache 2.0 |
-| Kotlinx Coroutines | 1.11.0 | Apache 2.0 |
-| AndroidX Core / Core-ktx | 1.18.0 | Apache 2.0 |
-| AndroidX Activity Compose | 1.13.0 | Apache 2.0 |
-| AndroidX Lifecycle (ViewModel/Runtime Compose) | 2.11.0 | Apache 2.0 |
-| JUnit 4 | 4.13.2 | EPL 1.0 |
-| Android Gradle Plugin | 9.4.1 | Verificar |
+| Jetpack Compose + Material3 (BOM) | 2026.09.00 | Apache-2.0 |
+| Navigation Compose | 2.10.2 | Apache-2.0 |
+| Room | 2.8.5 | Apache-2.0 |
+| Hilt / Hilt Navigation Compose | 2.59 / 1.3.0 | Apache-2.0 |
+| CameraX | 1.4.2 | Apache-2.0 |
+| AndroidX Core-ktx / Activity / Lifecycle | 1.18.0 / 1.13.0 / 2.11.0 | Apache-2.0 |
+| KSP | 2.3.12 | Apache-2.0 |
+| Kotlin / Coroutines | 2.2.10 / 1.11.0 | Apache-2.0 |
+| Android Gradle Plugin | 9.4.1 | Apache-2.0 |
+| JUnit 4 | 4.13.2 | EPL-1.0 |
 
-No se reutilizaron componentes privados ni código de otros equipos. No se incluyen claves, tokens ni datos personales; los ejemplos de uso son datos de prueba.
+Sin claves, tokens ni datos personales. Datos de prueba ficticios.
 
 ## 6. Equipo
 
-Entrega del equipo de ConstruThon 2026. No se publican nombres ni datos personales en este repositorio.
+Equipo ConstruThon 2026. No se publican nombres ni datos personales.
 
 ## 7. Demo
 
-No aplica en esta versión.
+▶️ [Demo HTML interactiva (artifact)](https://claude.ai/artifact/PNWfj91rrtnkX2YPjWxNq2) · [copia local](docs/demo/index.html)
+
+| | |
+|---|---|
+| ![Inicio](docs/img/01-inicio.png) | ![Personal](docs/img/02-personal.png) |
+| **Inicio**: accesos a Personal, Ingreso y Cierre | **Personal**: lista vacía de trabajadores |
+| ![Personal lleno](docs/img/03-personal-llenado.png) | ![Ingreso](docs/img/05-ingreso.png) |
+| **Personal**: trabajadores ficticios cargados | **Ingreso**: pantalla de identificación |
+| ![Búsqueda](docs/img/06-ingreso-busqueda.png) | ![Captura](docs/img/07-captura.png) |
+| **Búsqueda**: se filtra al trabajador | **Captura**: foto como evidencia |
+| ![Tras captura](docs/img/08-tras-captura.png) | |
+| **Tras captura**: ingreso registrado | |
