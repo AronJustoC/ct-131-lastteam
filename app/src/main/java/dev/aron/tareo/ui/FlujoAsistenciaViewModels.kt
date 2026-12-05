@@ -83,7 +83,7 @@ data class CapturaDatos(
     val real: LocalDateTime,
     val computable: LocalDateTime,
     val tardanzaMin: Long,
-    val comprobante: String,
+    val comprobante: Comprobante,
     val guardando: Boolean = false,
     val error: String? = null,
     /** No nulo cuando el registro quedó guardado. */
@@ -136,7 +136,7 @@ class CapturaViewModel @Inject constructor(
                             real = real,
                             computable = if (ingreso) computo.computableIngreso else computo.computableSalida,
                             tardanzaMin = computo.tardanzaMin,
-                            comprobante = Comprobante.para(t).mensaje,
+                            comprobante = Comprobante.para(t),
                         ),
                     )
                 }
@@ -157,15 +157,15 @@ class CapturaViewModel @Inject constructor(
         }
         editar { it.copy(guardando = true, error = null) }
         viewModelScope.launch {
-            val r: Resultado<Long> = try {
+            val r: Resultado<Pair<Long, Comprobante>> = try {
                 if (d.movimiento == Movimiento.INGRESO) {
                     when (val x = registrarIngreso(identificacion, d.obra.trim(), d.real, jornada, EVIDENCIA_PENDIENTE)) {
-                        is Resultado.Ok -> Resultado.Ok(x.valor.asistenciaId)
+                        is Resultado.Ok -> Resultado.Ok(x.valor.asistenciaId to x.valor.comprobante)
                         is Resultado.Fallo -> x
                     }
                 } else {
                     when (val x = registrarSalida(identificacion, d.real, jornada, EVIDENCIA_PENDIENTE)) {
-                        is Resultado.Ok -> Resultado.Ok(x.valor.asistenciaId)
+                        is Resultado.Ok -> Resultado.Ok(x.valor.asistenciaId to x.valor.comprobante)
                         is Resultado.Fallo -> x
                     }
                 }
@@ -174,7 +174,7 @@ class CapturaViewModel @Inject constructor(
                 return@launch
             }
             when (r) {
-                is Resultado.Ok -> editar { it.copy(guardando = false, asistenciaId = r.valor) }
+                is Resultado.Ok -> editar { it.copy(guardando = false, asistenciaId = r.valor.first, comprobante = r.valor.second) }
                 is Resultado.Fallo -> editar { it.copy(guardando = false, error = r.error.mensaje) }
             }
         }

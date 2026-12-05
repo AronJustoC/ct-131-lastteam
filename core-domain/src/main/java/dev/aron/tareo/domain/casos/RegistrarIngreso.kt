@@ -19,6 +19,6 @@ class RegistrarIngreso(private val asistencias: AsistenciaRepositorio) {
         val t = identificacion.trabajador
         if (asistencias.abierta(t.id) != null) return fallo(ErrorTareo.IngresoYaAbierto)
         val id = asistencias.registrarIngreso(t.id, obra, ingresoReal, jornada, evidencia)
-        return Resultado.Ok(IngresoRegistrado(id, Comprobante.para(t)))
+        return Resultado.Ok(IngresoRegistrado(id, Comprobante.generar(t, obra, ingresoReal, evidencia = evidencia)))
     }
 }

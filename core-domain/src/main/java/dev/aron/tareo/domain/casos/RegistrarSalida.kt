@@ -22,6 +22,12 @@ class RegistrarSalida(private val asistencias: AsistenciaRepositorio) {
         val mismoDia = abierta.fechaIngreso == hoy || (cruzaMedianoche && abierta.fechaIngreso == hoy.minusDays(1))
         if (!mismoDia) return fallo(ErrorTareo.SalidaSinIngresoDelDia)
         asistencias.registrarSalida(abierta.id, salidaReal, evidencia)
-        return Resultado.Ok(SalidaRegistrada(abierta.id, Comprobante.para(t)))
+        val computo = dev.aron.tareo.domain.Calculo.calcular(jornada, abierta.fechaIngreso, abierta.ingresoReal, salidaReal)
+        return Resultado.Ok(
+            SalidaRegistrada(
+                abierta.id,
+                Comprobante.generar(t, abierta.obra, abierta.ingresoReal, salidaReal, computo.horasDecimal.toPlainString(), evidencia),
+            ),
+        )
     }
 }
