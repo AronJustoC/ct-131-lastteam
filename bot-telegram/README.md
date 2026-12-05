@@ -23,7 +23,7 @@ Módulo complementario de **Tareo en obra** (`ct-131-lastteam`) que conecta la a
    ```env
    TELEGRAM_BOT_TOKEN=tu_token_de_botfather
    GEMINI_API_KEY=tu_clave_de_google_ai_studio
-   GEMINI_MODEL=gemini-2.5-flash
+   GEMINI_MODEL=gemini-3.5-flash-lite
    TELEGRAM_CHAT_ID=opcional
    ```
 4. Inicia el bot:
