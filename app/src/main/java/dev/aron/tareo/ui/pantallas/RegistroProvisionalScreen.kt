@@ -38,7 +38,7 @@ fun RegistroProvisionalScreen(
         },
     ) {
         ContenidoEstado(estado) { d ->
-            EstadoChip(" — pendiente de completar", Provisional)
+            EstadoChip("Registro provisional — pendiente de completar", Provisional)
             CampoConEtiqueta("Nombres", d.nombres, { v -> vm.editar { it.copy(nombres = v) } }, null)
             SelectorConEtiqueta(
                 "Tipo de documento", d.tipo.etiqueta, TipoDocumento.entries.map { it.etiqueta },
