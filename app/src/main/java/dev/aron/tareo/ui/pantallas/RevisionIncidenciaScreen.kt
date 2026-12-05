@@ -19,6 +19,7 @@ import dev.aron.tareo.ui.componentes.BotonPrimario
 import dev.aron.tareo.ui.componentes.CampoConEtiqueta
 import dev.aron.tareo.ui.componentes.TarjetaInfo
 import dev.aron.tareo.ui.theme.Error
+import dev.aron.tareo.ui.theme.VerdeAzulado
 import dev.aron.tareo.ui.theme.NavyPrimary
 import dev.aron.tareo.ui.theme.TextoSecundario
 
@@ -58,11 +59,12 @@ fun RevisionIncidenciaScreen(
             TarjetaInfo { Text("No se encontró la incidencia.", color = TextoSecundario) }
             return@PantallaBase
         }
-        Text("${alerta.motivo.etiqueta} · ${alerta.persona} · ${alerta.fecha.format(FECHA_ALERTA)}", color = TextoSecundario)
+        Text("${alerta.motivo.etiqueta} · ${alerta.persona} · ${alerta.fecha.format(FECHA_DIA)}", color = TextoSecundario)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TarjetaInfo(Modifier.weight(1f)) {
                 Text("VALOR PREVIO", color = TextoSecundario, style = MaterialTheme.typography.labelSmall)
                 Text(SIN_DATO, color = TextoSecundario, fontWeight = FontWeight.Bold)
+                Text("Se conserva en el historial", color = TextoSecundario, style = MaterialTheme.typography.bodySmall)
             }
             TarjetaInfo(Modifier.weight(1f)) {
                 Text("VALOR VIGENTE", color = NavyPrimary, style = MaterialTheme.typography.labelSmall)
@@ -82,10 +84,11 @@ fun RevisionIncidenciaScreen(
             value = motivo,
             onValueChange = { motivo = it; falta = false },
             modifier = Modifier.fillMaxWidth(),
-            label = { Text("Motivo de la revisión (obligatorio)") },
+            label = { Text("Motivo de la revisión") },
+            supportingText = { Text("Obligatorio", color = VerdeAzulado, fontWeight = FontWeight.Bold) },
             minLines = 2,
         )
-        Text("Decisión sobre la incidencia", color = NavyPrimary, fontWeight = FontWeight.SemiBold)
+        Text("Decisión sobre la incidencia", color = TextoSecundario, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
         OpcionRadio("Confirmar corrección", corregir == true) { corregir = true; falta = false }
         OpcionRadio("Mantener registro", corregir == false) { corregir = false; falta = false }
         if (falta) Text("Indica responsable, motivo y decisión.", color = Error, style = MaterialTheme.typography.bodySmall)
