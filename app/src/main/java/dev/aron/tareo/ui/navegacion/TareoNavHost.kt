@@ -1,7 +1,7 @@
 package dev.aron.tareo.ui.navegacion
 
 import androidx.compose.runtime.Composable
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -18,7 +18,7 @@ import dev.aron.tareo.ui.pantallas.RegistroPersonalScreen
 @Composable
 fun TareoNavHost() {
     val nav = rememberNavController()
-    val vm: TareoViewModel = viewModel(factory = TareoViewModel.Factory)
+    val vm: TareoViewModel = hiltViewModel()
     val volver: () -> Unit = { nav.popBackStack() }
 
     NavHost(navController = nav, startDestination = "inicio") {

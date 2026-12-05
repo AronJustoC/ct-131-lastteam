@@ -15,22 +15,30 @@ import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 import java.time.LocalDateTime
 
-class WorkerRepository(private val dao: WorkerDao) {
+interface WorkerRepository {
+    fun todos(): Flow<List<Trabajador>>
+    fun buscar(texto: String): Flow<List<Trabajador>>
+    suspend fun obtener(id: Long): Trabajador?
+    suspend fun registrar(trabajador: Trabajador): ResultadoRegistro
+    suspend fun actualizar(trabajador: Trabajador)
+}
 
-    fun todos(): Flow<List<Trabajador>> = dao.getAll().map { l -> l.map { it.toDomain() } }
+class RoomWorkerRepository(private val dao: WorkerDao) : WorkerRepository {
 
-    fun buscar(texto: String): Flow<List<Trabajador>> = dao.buscar(texto.trim().uppercase()).map { l -> l.map { it.toDomain() } }
+    override fun todos(): Flow<List<Trabajador>> = dao.getAll().map { l -> l.map { it.toDomain() } }
 
-    suspend fun obtener(id: Long): Trabajador? = dao.getById(id)?.toDomain()
+    override fun buscar(texto: String): Flow<List<Trabajador>> = dao.buscar(texto.trim().uppercase()).map { l -> l.map { it.toDomain() } }
 
-    suspend fun registrar(trabajador: Trabajador): ResultadoRegistro =
+    override suspend fun obtener(id: Long): Trabajador? = dao.getById(id)?.toDomain()
+
+    override suspend fun registrar(trabajador: Trabajador): ResultadoRegistro =
         try {
             ResultadoRegistro.Ok(dao.insert(trabajador.normalizado().toEntity()))
         } catch (e: SQLiteConstraintException) {
             ResultadoRegistro.DocumentoDuplicado
         }
 
-    suspend fun actualizar(trabajador: Trabajador) = dao.update(trabajador.normalizado().toEntity())
+    override suspend fun actualizar(trabajador: Trabajador) = dao.update(trabajador.normalizado().toEntity())
 
     private fun Trabajador.normalizado() =
         copy(numeroDocumento = normalizarDocumento(tipoDocumento, numeroDocumento))

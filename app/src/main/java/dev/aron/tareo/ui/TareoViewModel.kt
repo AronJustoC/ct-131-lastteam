@@ -1,11 +1,8 @@
 package dev.aron.tareo.ui
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import dagger.hilt.android.lifecycle.HiltViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
-import dev.aron.tareo.TareoApp
 import dev.aron.tareo.data.AttendanceRepository
 import dev.aron.tareo.data.WorkerRepository
 import dev.aron.tareo.domain.Asistencia
@@ -23,11 +20,13 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.LocalDateTime
+import javax.inject.Inject
 
 data class FilaCierre(val trabajador: Trabajador, val asistencia: Asistencia)
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class TareoViewModel(
+@HiltViewModel
+class TareoViewModel @Inject constructor(
     private val repoTrabajadores: WorkerRepository,
     private val repoAsistencias: AttendanceRepository,
 ) : ViewModel() {
@@ -96,15 +95,6 @@ class TareoViewModel(
         viewModelScope.launch {
             repoAsistencias.registrarSalida(asistenciaId, salidaReal, evidencia)
             onListo()
-        }
-    }
-
-    companion object {
-        val Factory = viewModelFactory {
-            initializer {
-                val c = (this[APPLICATION_KEY] as TareoApp).container
-                TareoViewModel(c.trabajadores, c.asistencias)
-            }
         }
     }
 }

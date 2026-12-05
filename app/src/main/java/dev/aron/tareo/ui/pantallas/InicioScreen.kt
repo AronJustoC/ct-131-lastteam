@@ -16,6 +16,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.aron.tareo.domain.EstadoRegistro
 import dev.aron.tareo.domain.Movimiento
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import dev.aron.tareo.ui.ConteoTrabajadoresViewModel
 import dev.aron.tareo.ui.TareoViewModel
 import dev.aron.tareo.ui.componentes.EstadoChip
 import dev.aron.tareo.ui.componentes.TarjetaInfo

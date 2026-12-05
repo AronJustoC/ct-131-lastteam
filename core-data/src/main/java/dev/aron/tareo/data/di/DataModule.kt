@@ -1,0 +1,31 @@
+package dev.aron.tareo.data.di
+
+import android.content.Context
+import androidx.room.Room
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import dev.aron.tareo.data.AttendanceRepository
+import dev.aron.tareo.data.RoomWorkerRepository
+import dev.aron.tareo.data.TareoDatabase
+import dev.aron.tareo.data.WorkerRepository
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object DataModule {
+    @Provides @Singleton
+    fun database(@ApplicationContext context: Context): TareoDatabase =
+        Room.databaseBuilder(context, TareoDatabase::class.java, "tareo.db")
+            // App de demo sin datos reales: se recrea la base al subir de versión.
+            .fallbackToDestructiveMigration(dropAllTables = true)
+            .build()
+
+    @Provides @Singleton
+    fun workerRepository(db: TareoDatabase): WorkerRepository = RoomWorkerRepository(db.workerDao())
+
+    @Provides @Singleton
+    fun attendanceRepository(db: TareoDatabase): AttendanceRepository = AttendanceRepository(db.attendanceDao())
+}
