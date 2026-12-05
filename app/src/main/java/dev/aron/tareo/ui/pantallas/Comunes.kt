@@ -40,7 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import dev.aron.tareo.ui.theme.Blanco
+import dev.aron.tareo.ui.theme.EstiloKicker
 import dev.aron.tareo.ui.theme.Fondo
 import dev.aron.tareo.ui.theme.NavyPrimary
 import dev.aron.tareo.ui.theme.TextoSecundario
@@ -66,7 +66,7 @@ fun PantallaBase(
     cta: (@Composable () -> Unit)? = null,
     contenido: @Composable () -> Unit,
 ) {
-    Box(Modifier.fillMaxSize().background(NavyPrimary)) {
+    Box(Modifier.fillMaxSize().background(Fondo)) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -79,9 +79,9 @@ fun PantallaBase(
         ) {
             LogoTareo()
             Spacer(Modifier.width(10.dp))
-            Text("TAREO EN OBRA", style = MaterialTheme.typography.labelSmall, fontSize = 11.sp, color = Blanco, fontWeight = FontWeight.Bold, letterSpacing = 0.88.sp)
+            Text("TAREO EN OBRA", style = MaterialTheme.typography.labelSmall, fontSize = 11.sp, color = TextoSecundario, fontWeight = FontWeight.Bold, letterSpacing = 0.88.sp)
             Spacer(Modifier.weight(1f))
-            if (onVolver != null) TextButton(onClick = onVolver, modifier = Modifier.heightIn(min = 48.dp)) { Text("Volver", color = Blanco) }
+            if (onVolver != null) TextButton(onClick = onVolver, modifier = Modifier.heightIn(min = 48.dp)) { Text("Volver", color = NavyPrimary, fontWeight = FontWeight.Bold) }
         }
         Column(
             modifier = Modifier
@@ -91,8 +91,8 @@ fun PantallaBase(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Column {
-                Text(kicker, style = MaterialTheme.typography.labelMedium, fontSize = 12.sp, color = EyebrowClaro, fontWeight = FontWeight.Bold)
-                Text(titulo, style = MaterialTheme.typography.headlineMedium, fontSize = 26.sp, lineHeight = 32.sp, color = Blanco, fontWeight = FontWeight.ExtraBold)
+                Text(kicker.uppercase(), style = EstiloKicker, color = VerdeAzulado)
+                Text(titulo, style = MaterialTheme.typography.headlineMedium, color = NavyPrimary)
             }
             contenido()
             Spacer(Modifier.height(8.dp))
@@ -103,9 +103,6 @@ fun PantallaBase(
     }
     }
 }
-
-// Verde azulado aclarado para contraste sobre el overlay navy.
-private val EyebrowClaro = Color(0xFF6FE0D2)
 
 @Composable
 fun OpcionRadio(texto: String, seleccionada: Boolean, onClick: () -> Unit) {
@@ -134,8 +131,8 @@ fun FilaDato(etiqueta: String, valor: String) {
 @Composable
 fun <T> ContenidoEstado(estado: dev.aron.tareo.ui.UiEstado<T>, contenido: @Composable (T) -> Unit) {
     when (estado) {
-        dev.aron.tareo.ui.UiEstado.Loading -> Text("Cargando…", color = Blanco, style = MaterialTheme.typography.bodyLarge)
-        is dev.aron.tareo.ui.UiEstado.Error -> Text(estado.mensaje, color = Blanco, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+        dev.aron.tareo.ui.UiEstado.Loading -> Text("Cargando…", color = NavyPrimary, style = MaterialTheme.typography.bodyLarge)
+        is dev.aron.tareo.ui.UiEstado.Error -> Text(estado.mensaje, color = NavyPrimary, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
         is dev.aron.tareo.ui.UiEstado.Success -> contenido(estado.datos)
     }
 }

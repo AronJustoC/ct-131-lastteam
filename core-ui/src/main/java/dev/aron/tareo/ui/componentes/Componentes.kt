@@ -37,7 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import dev.aron.tareo.ui.theme.Amarillo
+import dev.aron.tareo.ui.theme.Tinta
 import dev.aron.tareo.ui.theme.Blanco
 import dev.aron.tareo.ui.theme.Borde
 import dev.aron.tareo.ui.theme.CampoLectura
@@ -48,7 +48,7 @@ import dev.aron.tareo.ui.theme.Observado
 import dev.aron.tareo.ui.theme.Provisional
 import dev.aron.tareo.ui.theme.Fondo
 import dev.aron.tareo.ui.theme.FormaPill
-import dev.aron.tareo.ui.theme.RadioMedio
+import dev.aron.tareo.ui.theme.RadioCampo
 import dev.aron.tareo.ui.theme.RadioTarjeta
 import dev.aron.tareo.ui.theme.TextoSecundario
 import dev.aron.tareo.ui.theme.RadioPequeno
@@ -108,8 +108,8 @@ fun BotonPrimario(
 ) = BotonPill(
     texto, onClick, modifier, habilitado, cargando,
     ButtonDefaults.buttonColors(
-        containerColor = Amarillo,
-        contentColor = NavyPrimary,
+        containerColor = Tinta,
+        contentColor = Blanco,
         disabledContainerColor = Borde,
         disabledContentColor = TextoSecundario,
     ),
@@ -173,8 +173,9 @@ fun EstadoChip(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(RadioPequeno),
-        color = Superficie.copy(alpha = 0.92f),
+        shape = FormaPill,
+        color = Superficie,
+        border = BorderStroke(1.dp, color),
         contentColor = color,
     ) {
         Text(
@@ -193,8 +194,8 @@ fun TarjetaInfo(
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(RadioTarjeta),
-        color = Superficie.copy(alpha = 0.92f),
-        border = BorderStroke(0.5.dp, Borde),
+        color = Superficie,
+        shadowElevation = 4.dp,
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -213,12 +214,12 @@ fun CampoConEtiqueta(
     /** Campo copiado/solo lectura: fondo gris claro y nota a la derecha. */
     nota: String? = null,
 ) {
-    val fondoCampo = if (nota != null) CampoLectura else Superficie.copy(alpha = 0.92f)
+    val fondoCampo = if (nota != null) CampoLectura else Superficie
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
             text = etiqueta,
             style = MaterialTheme.typography.labelSmall,
-            color = Blanco,
+            color = TextoSecundario,
             fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
         )
         Spacer(modifier = Modifier.height(4.dp))
@@ -241,7 +242,7 @@ fun CampoConEtiqueta(
                     )
                 }
             },
-            shape = RoundedCornerShape(RadioMedio),
+            shape = RoundedCornerShape(RadioCampo),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedContainerColor = fondoCampo,
                 unfocusedContainerColor = fondoCampo,
@@ -291,15 +292,15 @@ fun SelectorConEtiqueta(
 ) {
     var abierto by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     Column(modifier = modifier.fillMaxWidth()) {
-        Text(etiqueta, style = MaterialTheme.typography.labelSmall, color = Blanco,
+        Text(etiqueta, style = MaterialTheme.typography.labelSmall, color = TextoSecundario,
             fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
         Spacer(modifier = Modifier.height(4.dp))
         Box {
             Surface(
                 onClick = { abierto = true },
                 modifier = Modifier.fillMaxWidth().height(56.dp),
-                shape = RoundedCornerShape(RadioMedio),
-                color = Superficie.copy(alpha = 0.92f),
+                shape = RoundedCornerShape(RadioCampo),
+                color = Superficie,
                 border = BorderStroke(1.dp, Borde),
             ) {
                 androidx.compose.foundation.layout.Row(

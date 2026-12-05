@@ -14,14 +14,17 @@ import androidx.compose.ui.unit.sp
  */
 val Inter = FontFamily.SansSerif
 
-/** Escala 12/14/16/18/24/32; títulos 700, etiquetas 500, cuerpo 400. */
-private fun t(size: Int, peso: FontWeight, alto: Int) =
-    TextStyle(fontSize = size.sp, fontWeight = peso, lineHeight = alto.sp, fontFamily = Inter)
+/** Escala 12/14/16/18/24/30/34; títulos 700, etiquetas 500, cuerpo 400. */
+private fun t(size: Int, peso: FontWeight, alto: Int, tracking: Double = 0.0) =
+    TextStyle(fontSize = size.sp, fontWeight = peso, lineHeight = alto.sp, fontFamily = Inter, letterSpacing = tracking.sp)
+
+/** Kicker: mayúsculas pequeñas; el texto debe pasarse ya en mayúsculas. */
+val EstiloKicker = t(12, FontWeight.Bold, 16, 1.0)
 
 val TareoTypography = Typography(
-    headlineLarge = t(32, FontWeight.Bold, 40),
-    headlineMedium = t(24, FontWeight.Bold, 32),
-    headlineSmall = t(24, FontWeight.Bold, 32),
+    headlineLarge = t(34, FontWeight.Bold, 40, -0.5),
+    headlineMedium = t(30, FontWeight.Bold, 36, -0.5),
+    headlineSmall = t(24, FontWeight.Bold, 30, -0.3),
     titleLarge = t(18, FontWeight.Bold, 24),
     titleMedium = t(16, FontWeight.Bold, 22),
     titleSmall = t(14, FontWeight.Bold, 20),

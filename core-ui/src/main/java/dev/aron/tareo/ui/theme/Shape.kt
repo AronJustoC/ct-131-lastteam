@@ -5,17 +5,18 @@ import androidx.compose.material3.Shapes
 import androidx.compose.ui.unit.dp
 
 val RadioPequeno = 10.dp
-val RadioMedio = 12.dp
-val RadioGrande = 14.dp
-val RadioTarjeta = 20.dp
+val RadioMedio = 16.dp
+val RadioGrande = 16.dp
+val RadioTarjeta = 24.dp
+val RadioCampo = 16.dp
 
-/** Botones pill del canvas (radio al 50 %). */
-val FormaPill = RoundedCornerShape(50)
+/** Botones y chips pill (999 dp). */
+val FormaPill = RoundedCornerShape(999.dp)
 
 val TareoShapes = Shapes(
     extraSmall = RoundedCornerShape(RadioPequeno),
     small = RoundedCornerShape(RadioPequeno),
-    medium = RoundedCornerShape(RadioMedio),
-    large = RoundedCornerShape(RadioGrande),
-    extraLarge = RoundedCornerShape(RadioGrande),
+    medium = RoundedCornerShape(RadioCampo),
+    large = RoundedCornerShape(RadioTarjeta),
+    extraLarge = RoundedCornerShape(RadioTarjeta),
 )

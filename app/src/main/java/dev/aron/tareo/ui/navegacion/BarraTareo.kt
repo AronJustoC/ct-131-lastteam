@@ -22,8 +22,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import dev.aron.tareo.ui.theme.Amarillo
-import dev.aron.tareo.ui.theme.Blanco
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import dev.aron.tareo.ui.theme.Borde
+import dev.aron.tareo.ui.theme.Superficie
+import dev.aron.tareo.ui.theme.TextoSecundario
 import dev.aron.tareo.ui.theme.NavyPrimary
 
 private class Destino(val ruta: String, val prefijo: String, val etiqueta: String, val off: ImageVector, val on: ImageVector)
@@ -37,7 +40,7 @@ private val destinos = listOf(
 
 @Composable
 fun BarraTareo(rutaActual: String?, onIr: (String) -> Unit) {
-    NavigationBar(containerColor = NavyPrimary, contentColor = Blanco) {
+    NavigationBar(containerColor = Superficie, contentColor = NavyPrimary, tonalElevation = 0.dp) {
         destinos.forEach { d ->
             val sel = rutaActual?.startsWith(d.prefijo) == true
             val escala by animateFloatAsState(if (sel) 1f else 0.96f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium), label = "escala")
@@ -51,10 +54,10 @@ fun BarraTareo(rutaActual: String?, onIr: (String) -> Unit) {
                         modifier = Modifier.graphicsLayer { scaleX = escala; scaleY = escala },
                     )
                 },
-                label = { Text(d.etiqueta) },
+                label = { Text(d.etiqueta, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal) },
                 colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = NavyPrimary, selectedTextColor = Amarillo, indicatorColor = Amarillo,
-                    unselectedIconColor = Blanco.copy(alpha = 0.75f), unselectedTextColor = Blanco.copy(alpha = 0.75f),
+                    selectedIconColor = NavyPrimary, selectedTextColor = NavyPrimary, indicatorColor = Borde,
+                    unselectedIconColor = TextoSecundario, unselectedTextColor = TextoSecundario,
                 ),
             )
         }

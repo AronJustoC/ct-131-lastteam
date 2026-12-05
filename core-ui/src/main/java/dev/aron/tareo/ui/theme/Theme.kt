@@ -5,16 +5,17 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 
 private val TareoColorScheme = lightColorScheme(
-    primary = NavyPrimary,
+    primary = Tinta,
     onPrimary = Blanco,
-    primaryContainer = Amarillo,
-    onPrimaryContainer = NavyPrimary,
+    primaryContainer = Acento,
+    onPrimaryContainer = Tinta,
     secondary = VerdeAzulado,
     onSecondary = Blanco,
     background = Fondo,
-    onBackground = NavyPrimary,
+    onBackground = Tinta,
     surface = Superficie,
-    onSurface = NavyPrimary,
+    onSurface = Tinta,
+    onSurfaceVariant = TextoSecundario,
     outline = Borde,
     outlineVariant = Borde,
     error = Error,
