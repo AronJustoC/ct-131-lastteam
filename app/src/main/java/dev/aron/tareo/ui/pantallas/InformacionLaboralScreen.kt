@@ -1,5 +1,9 @@
 package dev.aron.tareo.ui.pantallas
 
+import dev.aron.tareo.ui.theme.RadioCampo
+import dev.aron.tareo.ui.theme.RadioTarjeta
+import dev.aron.tareo.ui.theme.Borde
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -66,8 +70,8 @@ fun InformacionLaboralScreen(vm: TareoViewModel, trabajadorId: Long, onVolver: (
         trabajador?.let {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(RadioGrande),
-                color = Superficie.copy(alpha = 0.92f),
+                shape = RoundedCornerShape(RadioTarjeta),
+                color = Superficie,
                 border = BorderStroke(1.dp, Borde),
             ) {
                 Row(
@@ -81,12 +85,12 @@ fun InformacionLaboralScreen(vm: TareoViewModel, trabajadorId: Long, onVolver: (
             }
         }
         Column {
-            Text("Especialidad", style = MaterialTheme.typography.labelSmall, color = Blanco, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+            Text("Especialidad", style = MaterialTheme.typography.labelSmall, color = TextoSecundario, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
             Spacer(Modifier.height(4.dp))
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(RadioGrande),
-                color = Superficie.copy(alpha = 0.92f),
+                shape = RoundedCornerShape(RadioTarjeta),
+                color = Superficie,
                 border = BorderStroke(1.dp, Borde),
             ) {
                 Column(Modifier.padding(horizontal = 14.dp, vertical = 4.dp)) {
@@ -96,12 +100,12 @@ fun InformacionLaboralScreen(vm: TareoViewModel, trabajadorId: Long, onVolver: (
             if (intento && especialidad == null) Text("Selecciona una especialidad", color = Error, style = MaterialTheme.typography.bodySmall)
         }
         Column {
-            Text("Rango", style = MaterialTheme.typography.labelSmall, color = Blanco, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+            Text("Rango", style = MaterialTheme.typography.labelSmall, color = TextoSecundario, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
             Spacer(Modifier.height(4.dp))
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(RadioMedio),
-                color = Superficie.copy(alpha = 0.92f),
+                shape = RoundedCornerShape(RadioCampo),
+                color = Superficie,
                 border = BorderStroke(1.dp, Borde),
             ) {
                 Row(Modifier.padding(3.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -128,6 +132,6 @@ fun InformacionLaboralScreen(vm: TareoViewModel, trabajadorId: Long, onVolver: (
             }
             if (intento && rango == null) Text("Selecciona un rango", color = Error, style = MaterialTheme.typography.bodySmall)
         }
-        Text("La obra se asigna al registrar asistencia, no en la ficha.", style = MaterialTheme.typography.bodySmall, color = Blanco)
+        Text("La obra se asigna al registrar asistencia, no en la ficha.", style = MaterialTheme.typography.bodySmall, color = TextoSecundario)
     }
 }

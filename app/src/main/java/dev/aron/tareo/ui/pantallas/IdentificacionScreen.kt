@@ -125,14 +125,14 @@ fun IdentificacionScreen(
             CampoConEtiqueta("Buscar en personal registrado", consulta, vm::buscar, null)
             if (consulta.isNotBlank()) {
                 ContenidoEstado(resultados) { lista ->
-                    if (lista.isEmpty()) Text("Sin resultados", color = Blanco)
+                    if (lista.isEmpty()) Text("Sin resultados", color = TextoSecundario)
                     lista.take(6).forEach { t -> FilaTrabajador(t, t.id == seleccionado?.id) { vm.seleccionar(t) } }
                 }
             }
         }
         if (movimiento == Movimiento.INGRESO) {
             TextButton(onClick = onProvisional, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text("No está registrado → Registro provisional", color = Amarillo, fontWeight = FontWeight.Bold)
+                Text("No está registrado → Registro provisional", color = NavyPrimary, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -144,7 +144,7 @@ private fun TarjetaSugerencia(s: Sugerencia, onConfirmar: () -> Unit, onBuscarMa
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(RadioTarjeta),
         color = Superficie,
-        border = BorderStroke(2.dp, Amarillo),
+        border = BorderStroke(2.dp, NavyPrimary),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("${s.trabajador.apellidos}, ${s.trabajador.nombres}", style = MaterialTheme.typography.titleMedium, color = NavyPrimary, fontWeight = FontWeight.Bold)
@@ -161,8 +161,8 @@ private fun FilaTrabajador(t: Trabajador, elegido: Boolean, onClick: () -> Unit)
     Surface(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         shape = RoundedCornerShape(RadioTarjeta),
-        color = Superficie.copy(alpha = 0.92f),
-        border = BorderStroke(if (elegido) 2.dp else 0.5.dp, if (elegido) Amarillo else Borde),
+        color = Superficie,
+        border = BorderStroke(if (elegido) 2.dp else 1.dp, if (elegido) NavyPrimary else Borde),
     ) {
         androidx.compose.foundation.layout.Column(Modifier.padding(16.dp)) {
             Text("${t.apellidos}, ${t.nombres}", style = MaterialTheme.typography.titleMedium, color = NavyPrimary, fontWeight = FontWeight.Bold)
