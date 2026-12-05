@@ -1,6 +1,7 @@
 package dev.aron.tareo.ui.pantallas
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -38,12 +39,14 @@ fun ConfiguracionJornadaScreen(
         cta = { BotonPrimario(if (guardado) "Configuración guardada" else "Guardar configuración", habilitado = r.valido, onClick = { vm.guardar() }) },
     ) {
         TarjetaInfo {
-            Text("JORNADA DIURNA · LUN–SÁB", style = MaterialTheme.typography.labelMedium, color = VerdeAzulado, fontWeight = FontWeight.Bold)
-            Par("Inicio (HH:mm)", c.inicio, { vm.editar(c.copy(inicio = it)) }, "Fin (HH:mm)", c.fin, { vm.editar(c.copy(fin = it)) })
-            Par("Refrigerio desde", c.refrigerioInicio, { vm.editar(c.copy(refrigerioInicio = it)) }, "Refrigerio hasta", c.refrigerioFin, { vm.editar(c.copy(refrigerioFin = it)) })
-            Text("SÁBADO", style = MaterialTheme.typography.labelMedium, color = VerdeAzulado, fontWeight = FontWeight.Bold)
-            Par("Inicio (HH:mm)", c.sabadoInicio, { vm.editar(c.copy(sabadoInicio = it)) }, "Fin (HH:mm)", c.sabadoFin, { vm.editar(c.copy(sabadoFin = it)) })
-            CampoConEtiqueta("Tolerancia (minutos)", c.toleranciaMin, { vm.editar(c.copy(toleranciaMin = it)) }, null)
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("JORNADA DIURNA · LUN–SÁB", style = MaterialTheme.typography.labelMedium, color = VerdeAzulado, fontWeight = FontWeight.Bold)
+                Par("Inicio (HH:mm)", c.inicio, { vm.editar(c.copy(inicio = it)) }, "Fin (HH:mm)", c.fin, { vm.editar(c.copy(fin = it)) })
+                Par("Refrigerio desde", c.refrigerioInicio, { vm.editar(c.copy(refrigerioInicio = it)) }, "Refrigerio hasta", c.refrigerioFin, { vm.editar(c.copy(refrigerioFin = it)) })
+                Text("SÁBADO", style = MaterialTheme.typography.labelMedium, color = VerdeAzulado, fontWeight = FontWeight.Bold)
+                Par("Inicio (HH:mm)", c.sabadoInicio, { vm.editar(c.copy(sabadoInicio = it)) }, "Fin (HH:mm)", c.sabadoFin, { vm.editar(c.copy(sabadoFin = it)) })
+                CampoConEtiqueta("Tolerancia (minutos)", c.toleranciaMin, { vm.editar(c.copy(toleranciaMin = it)) }, null)
+            }
         }
         TarjetaInfo {
             Text("JORNADA NOCTURNA · 6 DÍAS", style = MaterialTheme.typography.labelMedium, color = VerdeAzulado, fontWeight = FontWeight.Bold)

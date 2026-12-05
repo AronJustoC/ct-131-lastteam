@@ -90,7 +90,7 @@ fun CierreScreen(vm: TareoViewModel, onReportar: (Long) -> Unit, onConsolidado: 
                         }
                     }
                 }
-                TextButton(onClick = { onReportar(f.asistencia.id) }) {
+                TextButton(onClick = { onReportar(f.asistencia.id) }, contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
                     Text("Reportar disconformidad")
                 }
             }
