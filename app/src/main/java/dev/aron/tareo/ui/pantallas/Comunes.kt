@@ -53,7 +53,7 @@ fun LogoTareo(modifier: Modifier = Modifier) {
     Image(
         painter = painterResource(R.drawable.ic_logo_tareo),
         contentDescription = "Logo Tareo en obra",
-        modifier = modifier.size(36.dp).clip(RoundedCornerShape(8.dp)),
+        modifier = modifier.size(32.dp).clip(RoundedCornerShape(7.dp)),
     )
 }
 
@@ -79,7 +79,7 @@ fun PantallaBase(
         ) {
             LogoTareo()
             Spacer(Modifier.width(10.dp))
-            Text("TAREO EN OBRA", style = MaterialTheme.typography.labelSmall, color = Blanco, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+            Text("TAREO EN OBRA", style = MaterialTheme.typography.labelSmall, fontSize = 11.sp, color = Blanco, fontWeight = FontWeight.Bold, letterSpacing = 0.88.sp)
             Spacer(Modifier.weight(1f))
             if (onVolver != null) TextButton(onClick = onVolver, modifier = Modifier.heightIn(min = 48.dp)) { Text("Volver", color = Blanco) }
         }
@@ -91,8 +91,8 @@ fun PantallaBase(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Column {
-                Text(kicker, style = MaterialTheme.typography.labelMedium, color = EyebrowClaro, fontWeight = FontWeight.Bold)
-                Text(titulo, style = MaterialTheme.typography.headlineMedium, color = Blanco, fontWeight = FontWeight.ExtraBold)
+                Text(kicker, style = MaterialTheme.typography.labelMedium, fontSize = 12.sp, color = EyebrowClaro, fontWeight = FontWeight.Bold)
+                Text(titulo, style = MaterialTheme.typography.headlineMedium, fontSize = 26.sp, lineHeight = 32.sp, color = Blanco, fontWeight = FontWeight.ExtraBold)
             }
             contenido()
             Spacer(Modifier.height(8.dp))
