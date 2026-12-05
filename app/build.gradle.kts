@@ -1,6 +1,5 @@
 plugins {
     id("com.android.application")
-    id("com.google.devtools.ksp") version "2.3.12"
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
@@ -28,15 +27,10 @@ android {
     }
 }
 
-ksp {
-    arg("room.schemaLocation", "$projectDir/schemas")
-}
-
 dependencies {
-    val room = "2.8.5"
-    implementation("androidx.room:room-runtime:$room")
-    implementation("androidx.room:room-ktx:$room")
-    ksp("androidx.room:room-compiler:$room")
+    implementation(project(":core-domain"))
+    implementation(project(":core-data"))
+    implementation(project(":core-ui"))
 
     implementation(platform("androidx.compose:compose-bom:2026.09.00"))
     implementation("androidx.compose.material3:material3")
