@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="36dp"
+    android:height="36dp"
+    android:viewportWidth="1600"
+    android:viewportHeight="1600">
+    <!-- Fondo navy del sistema -->
+    <path android:fillColor="#12233A" android:pathData="M0,0L1600,0L1600,1600L0,1600Z" />
+    <!-- Casco: cúpula bicolor -->
+    <path android:fillColor="#F5A025" android:pathData="M460,612A340,372 0 0 1 800,240A340,372 0 0 1 1140,612Z" />
+    <path android:fillColor="#FF6A13" android:pathData="M460,612A340,372 0 0 1 800,240L800,612Z" />
+    <!-- Ranuras -->
+    <path android:fillColor="#12233A" android:pathData="M668,287L705,262L718,492L710,495Z" />
+    <path android:fillColor="#12233A" android:pathData="M933,287L896,262L886,492L880,495Z" />
+    <!-- Ala (rect redondeado) -->
+    <path android:fillColor="#FF6A13" android:pathData="M442,614L1158,614A37,37 0 0 1 1158,688L442,688A37,37 0 0 1 442,614Z" />
+    <!-- Anillo del reloj -->
+    <path android:fillColor="#FFFFFF" android:pathData="M436,716A432,432 0 1 0 1164,716L1080,716A364,364 0 1 1 520,716Z" />
+    <!-- Marcas horarias -->
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="22" android:strokeLineCap="round"
+        android:pathData="M1051,803L1094,778M1090,948L1140,948M1051,1093L1094,1118M945,1199L970,1242M800,1238L800,1288M655,1199L630,1242M549,1093L506,1118M510,948L460,948M549,803L506,778" />
+    <!-- Check -->
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="46" android:strokeLineJoin="miter"
+        android:pathData="M672,884L790,1002" />
+    <path android:strokeColor="#FF6A13" android:strokeWidth="46" android:strokeLineJoin="miter"
+        android:pathData="M790,1002L996,796" />
+</vector>
