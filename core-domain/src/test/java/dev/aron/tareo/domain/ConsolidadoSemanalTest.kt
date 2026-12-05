@@ -43,10 +43,11 @@ class ConsolidadoSemanalTest {
     @Test fun ignoraTurnoAbiertoYFueraDeSemana() {
         val f = ConsolidadoSemanal.agregar(
             lunes,
-            listOf(t to listOf(asist(lunes, 480, cerrado = false), asist(lunes.minusDays(1), 480), asist(lunes.plusDays(7), 480))),
+            listOf(t to listOf(asist(lunes, 480, cerrado = false), asist(lunes.minusDays(1), 480), asist(lunes.plusDays(6), 480), asist(lunes.plusDays(7), 480))),
         ).single()
         assertEquals(0, f.diasTrabajados)
         assertEquals(0L, f.ordinariosMin)
+        assertEquals(6, f.ordinariosPorDia.size)
     }
 
     @Test fun lunesDeCualquierDia() {
