@@ -1,0 +1,286 @@
+package dev.aron.tareo.ui
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.aron.tareo.domain.AsistenciaRepositorio
+import dev.aron.tareo.domain.Calculo
+import dev.aron.tareo.domain.ElementoEpp
+import dev.aron.tareo.domain.EppRepositorio
+import dev.aron.tareo.domain.EstadoEpp
+import dev.aron.tareo.domain.Jornada
+import dev.aron.tareo.domain.Movimiento
+import dev.aron.tareo.domain.TipoDocumento
+import dev.aron.tareo.domain.Trabajador
+import dev.aron.tareo.domain.TrabajadorRepositorio
+import dev.aron.tareo.domain.Validadores
+import dev.aron.tareo.domain.VerificacionEpp
+import dev.aron.tareo.domain.casos.Comprobante
+import dev.aron.tareo.domain.casos.CrearRegistroProvisional
+import dev.aron.tareo.domain.casos.GuardarVerificacionEpp
+import dev.aron.tareo.domain.casos.IdentificarTrabajador
+import dev.aron.tareo.domain.casos.Identificacion
+import dev.aron.tareo.domain.casos.RegistrarIngreso
+import dev.aron.tareo.domain.casos.RegistrarSalida
+import dev.aron.tareo.domain.casos.Resultado
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.time.Clock
+import java.time.LocalDateTime
+import javax.inject.Inject
+
+/** Marcador de evidencia mientras no exista captura con cámara (issue #12). */
+const val EVIDENCIA_PENDIENTE = "FOTO_PENDIENTE"
+
+private const val ERROR_GENERICO = "No se pudo completar la operación. Intenta de nuevo."
+
+private suspend fun <T> intentar(bloque: suspend () -> UiEstado<T>): UiEstado<T> =
+    try { bloque() } catch (e: CancellationException) { throw e } catch (e: Exception) { UiEstado.Error(ERROR_GENERICO) }
+
+// ---------------------------------------------------------------- Identificación
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@HiltViewModel
+class IdentificacionViewModel @Inject constructor(trabajadores: TrabajadorRepositorio) : ViewModel() {
+    private val identificar = IdentificarTrabajador(trabajadores)
+
+    private val _consulta = MutableStateFlow("")
+    val consulta: StateFlow<String> = _consulta.asStateFlow()
+
+    private val _seleccionado = MutableStateFlow<Trabajador?>(null)
+    val seleccionado: StateFlow<Trabajador?> = _seleccionado.asStateFlow()
+
+    val resultados: StateFlow<UiEstado<List<Trabajador>>> = _consulta
+        .flatMapLatest { q -> flow { emit(UiEstado.Loading); emit(intentar { UiEstado.Success(identificar.buscar(q)) }) } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UiEstado.Success(emptyList()))
+
+    fun buscar(texto: String) {
+        _consulta.value = texto
+        _seleccionado.value = null
+    }
+
+    fun seleccionar(t: Trabajador) { _seleccionado.value = t }
+}
+
+// ---------------------------------------------------------------- Captura
+
+data class CapturaDatos(
+    val movimiento: Movimiento,
+    val trabajador: Trabajador,
+    val obra: String,
+    val obraEditable: Boolean,
+    val programada: LocalDateTime,
+    val real: LocalDateTime,
+    val computable: LocalDateTime,
+    val tardanzaMin: Long,
+    val comprobante: String,
+    val guardando: Boolean = false,
+    val error: String? = null,
+    /** No nulo cuando el registro quedó guardado. */
+    val asistenciaId: Long? = null,
+)
+
+@HiltViewModel
+class CapturaViewModel @Inject constructor(
+    savedState: SavedStateHandle,
+    trabajadores: TrabajadorRepositorio,
+    private val asistencias: AsistenciaRepositorio,
+    private val reloj: Clock,
+) : ViewModel() {
+    private val movimiento = Movimiento.valueOf(savedState.get<String>("movimiento") ?: Movimiento.INGRESO.name)
+    private val trabajadorId: Long = savedState["trabajadorId"] ?: 0L
+    private val jornada = Jornada.DIURNA
+    private val identificar = IdentificarTrabajador(trabajadores)
+    private val registrarIngreso = RegistrarIngreso(asistencias)
+    private val registrarSalida = RegistrarSalida(asistencias)
+    private var identificacion: Identificacion? = null
+
+    private val _estado = MutableStateFlow<UiEstado<CapturaDatos>>(UiEstado.Loading)
+    val estado: StateFlow<UiEstado<CapturaDatos>> = _estado.asStateFlow()
+
+    init { cargar() }
+
+    private fun cargar() = viewModelScope.launch {
+        _estado.value = intentar {
+            when (val r = identificar.confirmar(trabajadorId)) {
+                is Resultado.Fallo -> UiEstado.Error(r.error.mensaje)
+                is Resultado.Ok -> {
+                    identificacion = r.valor
+                    val t = r.valor.trabajador
+                    val real = LocalDateTime.now(reloj)
+                    val abierta = if (movimiento == Movimiento.SALIDA) asistencias.abierta(t.id) else null
+                    if (movimiento == Movimiento.SALIDA && abierta == null) {
+                        return@intentar UiEstado.Error("No hay un ingreso del mismo día para registrar la salida")
+                    }
+                    val computo = if (abierta != null) {
+                        Calculo.calcular(jornada, abierta.fechaIngreso, abierta.ingresoReal, real)
+                    } else {
+                        val fecha = Calculo.fechaJornadaPara(jornada, real)
+                        Calculo.calcular(jornada, fecha, real, LocalDateTime.of(fecha, jornada.fin))
+                    }
+                    val ingreso = movimiento == Movimiento.INGRESO
+                    UiEstado.Success(
+                        CapturaDatos(
+                            movimiento, t, obra = abierta?.obra.orEmpty(), obraEditable = ingreso,
+                            programada = if (ingreso) computo.programadoIngreso else computo.programadoSalida,
+                            real = real,
+                            computable = if (ingreso) computo.computableIngreso else computo.computableSalida,
+                            tardanzaMin = computo.tardanzaMin,
+                            comprobante = Comprobante.para(t).mensaje,
+                        ),
+                    )
+                }
+            }
+        }
+    }
+
+    private fun editar(f: (CapturaDatos) -> CapturaDatos) =
+        _estado.update { if (it is UiEstado.Success) UiEstado.Success(f(it.datos)) else it }
+
+    fun cambiarObra(obra: String) = editar { if (it.obraEditable) it.copy(obra = obra, error = null) else it }
+
+    fun guardar() {
+        val d = (_estado.value as? UiEstado.Success)?.datos ?: return
+        if (d.guardando || d.asistenciaId != null) return
+        if (d.movimiento == Movimiento.INGRESO) {
+            Validadores.textoRequerido(d.obra)?.let { m -> editar { it.copy(error = m) }; return }
+        }
+        editar { it.copy(guardando = true, error = null) }
+        viewModelScope.launch {
+            val r: Resultado<Long> = try {
+                if (d.movimiento == Movimiento.INGRESO) {
+                    when (val x = registrarIngreso(identificacion, d.obra.trim(), d.real, jornada, EVIDENCIA_PENDIENTE)) {
+                        is Resultado.Ok -> Resultado.Ok(x.valor.asistenciaId)
+                        is Resultado.Fallo -> x
+                    }
+                } else {
+                    when (val x = registrarSalida(identificacion, d.real, jornada, EVIDENCIA_PENDIENTE)) {
+                        is Resultado.Ok -> Resultado.Ok(x.valor.asistenciaId)
+                        is Resultado.Fallo -> x
+                    }
+                }
+            } catch (e: CancellationException) { throw e } catch (e: Exception) {
+                editar { it.copy(guardando = false, error = ERROR_GENERICO) }
+                return@launch
+            }
+            when (r) {
+                is Resultado.Ok -> editar { it.copy(guardando = false, asistenciaId = r.valor) }
+                is Resultado.Fallo -> editar { it.copy(guardando = false, error = r.error.mensaje) }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Registro provisional
+
+data class ProvisionalDatos(
+    val tipo: TipoDocumento = TipoDocumento.DNI,
+    val documento: String = "",
+    val nombres: String = "",
+    val obra: String = "",
+    val guardando: Boolean = false,
+    val error: String? = null,
+    val asistenciaId: Long? = null,
+)
+
+@HiltViewModel
+class ProvisionalViewModel @Inject constructor(
+    trabajadores: TrabajadorRepositorio,
+    asistencias: AsistenciaRepositorio,
+    private val reloj: Clock,
+) : ViewModel() {
+    private val crear = CrearRegistroProvisional(trabajadores, RegistrarIngreso(asistencias))
+
+    private val _estado = MutableStateFlow<UiEstado<ProvisionalDatos>>(UiEstado.Success(ProvisionalDatos()))
+    val estado: StateFlow<UiEstado<ProvisionalDatos>> = _estado.asStateFlow()
+
+    fun editar(f: (ProvisionalDatos) -> ProvisionalDatos) =
+        _estado.update { if (it is UiEstado.Success) UiEstado.Success(f(it.datos).copy(error = null)) else it }
+
+    fun guardar() {
+        val d = (_estado.value as? UiEstado.Success)?.datos ?: return
+        if (d.guardando || d.asistenciaId != null) return
+        Validadores.textoRequerido(d.obra)?.let { m -> _estado.value = UiEstado.Success(d.copy(error = m)); return }
+        _estado.value = UiEstado.Success(d.copy(guardando = true, error = null))
+        viewModelScope.launch {
+            val nuevo = try {
+                when (val r = crear(d.tipo, d.documento, d.obra.trim(), LocalDateTime.now(reloj), d.nombres, evidencia = EVIDENCIA_PENDIENTE)) {
+                    is Resultado.Ok -> d.copy(guardando = false, asistenciaId = r.valor.ingreso.asistenciaId)
+                    is Resultado.Fallo -> d.copy(guardando = false, error = r.error.mensaje)
+                }
+            } catch (e: CancellationException) { throw e } catch (e: Exception) {
+                d.copy(guardando = false, error = ERROR_GENERICO)
+            }
+            _estado.value = UiEstado.Success(nuevo)
+        }
+    }
+}
+
+// ---------------------------------------------------------------- EPP
+
+data class EppDatos(
+    val trabajador: Trabajador?,
+    val estados: Map<ElementoEpp, EstadoEpp>,
+    val guardando: Boolean = false,
+    val error: String? = null,
+    val guardado: Boolean = false,
+)
+
+@HiltViewModel
+class EppViewModel @Inject constructor(
+    savedState: SavedStateHandle,
+    private val trabajadores: TrabajadorRepositorio,
+    private val asistencias: AsistenciaRepositorio,
+    private val epp: EppRepositorio,
+) : ViewModel() {
+    private val asistenciaId: Long = savedState["asistenciaId"] ?: 0L
+    private val guardarEpp = GuardarVerificacionEpp(asistencias, epp)
+
+    private val _estado = MutableStateFlow<UiEstado<EppDatos>>(UiEstado.Loading)
+    val estado: StateFlow<UiEstado<EppDatos>> = _estado.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            _estado.value = intentar {
+                val a = asistencias.obtener(asistenciaId) ?: return@intentar UiEstado.Error("Asistencia no encontrada")
+                val previos = epp.porAsistencia(asistenciaId).associate { it.elemento to it.estado }
+                // Sin detección automática en esta fase: todo arranca pendiente de verificación manual.
+                val estados = ElementoEpp.entries.associateWith { previos[it] ?: EstadoEpp.PENDIENTE_MANUAL }
+                UiEstado.Success(EppDatos(trabajadores.obtener(a.trabajadorId), estados))
+            }
+        }
+    }
+
+    private fun editar(f: (EppDatos) -> EppDatos) =
+        _estado.update { if (it is UiEstado.Success) UiEstado.Success(f(it.datos)) else it }
+
+    fun elegir(elemento: ElementoEpp, estado: EstadoEpp) =
+        editar { it.copy(estados = it.estados + (elemento to estado), error = null) }
+
+    fun guardar() {
+        val d = (_estado.value as? UiEstado.Success)?.datos ?: return
+        if (d.guardando || d.guardado) return
+        editar { it.copy(guardando = true, error = null) }
+        viewModelScope.launch {
+            val lista = d.estados.map { (e, s) -> VerificacionEpp(asistenciaId, e, s) }
+            try {
+                when (val r = guardarEpp(asistenciaId, lista)) {
+                    is Resultado.Ok -> editar { it.copy(guardando = false, guardado = true) }
+                    is Resultado.Fallo -> editar { it.copy(guardando = false, error = r.error.mensaje) }
+                }
+            } catch (e: CancellationException) { throw e } catch (e: Exception) {
+                editar { it.copy(guardando = false, error = ERROR_GENERICO) }
+            }
+        }
+    }
+}
