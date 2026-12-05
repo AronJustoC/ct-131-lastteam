@@ -2,107 +2,107 @@
   "v": 3,
   "attachments": {},
   "boards": {
-    "Main.dc.html": {
-      "x": 0,
-      "y": 0,
+    "Captura-salida.dc.html": {
+      "h": 844,
       "w": 390,
-      "h": 844
-    },
-    "Informacion-laboral.dc.html": {
-      "x": 470,
-      "y": 0,
-      "w": 390,
-      "h": 844
+      "x": 940,
+      "y": 964
     },
     "Capturar-ingreso.dc.html": {
+      "h": 844,
+      "w": 390,
       "x": 940,
-      "y": 0,
-      "w": 390,
-      "h": 844
-    },
-    "Confirmar-identidad.dc.html": {
-      "x": 1410,
-      "y": 0,
-      "w": 390,
-      "h": 844
-    },
-    "Ingreso-excepcional.dc.html": {
-      "x": 0,
-      "y": 964,
-      "w": 390,
-      "h": 844
-    },
-    "Verificacion-EPP.dc.html": {
-      "x": 470,
-      "y": 964,
-      "w": 390,
-      "h": 844
-    },
-    "Captura-salida.dc.html": {
-      "x": 940,
-      "y": 964,
-      "w": 390,
-      "h": 844
-    },
-    "Dictado-turno.dc.html": {
-      "x": 1410,
-      "y": 964,
-      "w": 390,
-      "h": 844
+      "y": 0
     },
     "Cierre-jornada.dc.html": {
-      "x": 0,
-      "y": 1928,
+      "h": 844,
       "w": 390,
-      "h": 844
+      "x": 0,
+      "y": 1928
     },
     "Comprobante-whatsapp.dc.html": {
+      "h": 844,
+      "w": 390,
       "x": 470,
-      "y": 1928,
-      "w": 390,
-      "h": 844
-    },
-    "Reporte-disconformidad.dc.html": {
-      "x": 940,
-      "y": 1928,
-      "w": 390,
-      "h": 844
-    },
-    "Panel-alertas.dc.html": {
-      "x": 1410,
-      "y": 1928,
-      "w": 390,
-      "h": 844
+      "y": 1928
     },
     "Configuracion-jornada.dc.html": {
-      "x": 0,
-      "y": 2892,
+      "h": 844,
       "w": 390,
-      "h": 844
+      "x": 0,
+      "y": 2892
+    },
+    "Confirmar-identidad.dc.html": {
+      "h": 844,
+      "w": 390,
+      "x": 1410,
+      "y": 0
     },
     "Consolidado-semanal.dc.html": {
+      "h": 844,
+      "w": 390,
       "x": 470,
-      "y": 2892,
-      "w": 390,
-      "h": 844
+      "y": 2892
     },
-    "Resumen-turno.dc.html": {
-      "x": 940,
-      "y": 2892,
+    "Dictado-turno.dc.html": {
+      "h": 844,
       "w": 390,
-      "h": 844
-    },
-    "Revision-incidencia.dc.html": {
       "x": 1410,
-      "y": 2892,
+      "y": 964
+    },
+    "Informacion-laboral.dc.html": {
+      "h": 844,
       "w": 390,
-      "h": 844
+      "x": 470,
+      "y": 0
+    },
+    "Ingreso-excepcional.dc.html": {
+      "h": 844,
+      "w": 390,
+      "x": 0,
+      "y": 964
     },
     "Logo.dc.html": {
-      "x": 0,
-      "y": 3856,
+      "h": 300,
       "w": 390,
-      "h": 300
+      "x": 0,
+      "y": 3856
+    },
+    "Main.dc.html": {
+      "h": 844,
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Panel-alertas.dc.html": {
+      "h": 844,
+      "w": 390,
+      "x": 1410,
+      "y": 1928
+    },
+    "Reporte-disconformidad.dc.html": {
+      "h": 844,
+      "w": 390,
+      "x": 940,
+      "y": 1928
+    },
+    "Resumen-turno.dc.html": {
+      "h": 844,
+      "w": 390,
+      "x": 940,
+      "y": 2892
+    },
+    "Revision-incidencia.dc.html": {
+      "h": 844,
+      "w": 390,
+      "x": 1410,
+      "y": 2892
+    },
+    "Verificacion-EPP.dc.html": {
+      "h": 844,
+      "w": 390,
+      "x": 470,
+      "y": 964
     }
   },
   "createdOnFiles": {
@@ -113,19 +113,20 @@
   "launch": {
     "view": "canvas"
   },
+  "noteOrder": [
+    "titulo",
+    "fila-1",
+    "fila-2",
+    "fila-3",
+    "fila-4",
+    "fila-5"
+  ],
   "notes": {
-    "titulo": {
-      "kind": "title1",
-      "maxW": 1360,
-      "text": "Tareo en obra · CT-131 · 17 pantallas",
-      "w": 240,
-      "x": 0,
-      "y": -260
-    },
     "fila-1": {
       "kind": "title1",
       "maxW": 420,
       "text": "Fila 1 · Registro e ingreso · ficha, información laboral, captura e identificación",
+      "w": 240,
       "x": 1880,
       "y": 0
     },
@@ -133,6 +134,7 @@
       "kind": "title1",
       "maxW": 420,
       "text": "Fila 2 · Provisional, EPP, salida y excepciones",
+      "w": 240,
       "x": 1880,
       "y": 964
     },
@@ -140,6 +142,7 @@
       "kind": "title1",
       "maxW": 420,
       "text": "Fila 3 · Cierre, comprobante y disconformidades",
+      "w": 240,
       "x": 1880,
       "y": 1928
     },
@@ -147,6 +150,7 @@
       "kind": "title1",
       "maxW": 420,
       "text": "Fila 4 · Configuración, consolidado y revisión",
+      "w": 240,
       "x": 1880,
       "y": 2892
     },
@@ -154,8 +158,17 @@
       "kind": "title1",
       "maxW": 420,
       "text": "Fila 5 · Logo · casco sobre reloj con verificación",
+      "w": 240,
       "x": 1880,
       "y": 3856
+    },
+    "titulo": {
+      "kind": "title1",
+      "maxW": 1360,
+      "text": "Tareo en obra · CT-131 · 17 pantallas",
+      "w": 240,
+      "x": 0,
+      "y": -260
     }
   },
   "order": [
