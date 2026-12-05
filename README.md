@@ -5,10 +5,10 @@
 > **ConstruThon 2026** · Control de asistencia para obras de construcción.
 > Registra ingreso y salida del personal, marca estados de tareo y calcula horas decimales para planillas.
 
-Aplicación Android para residentes de obra, supervisores y jefes de cuadrilla que necesitan llevar el tareo diario del personal sin depender de cuadernos ni planillas manuales.
+Aplicación Android **offline-first** para residentes de obra, supervisores y jefes de cuadrilla que necesitan llevar el tareo diario del personal sin depender de cuadernos ni planillas manuales, integrada con un **Bot de Telegram + IA (Gemini)** para dictado por voz/texto, gestión de incidencias y exportación a Excel de 3 hojas.
 
 
-![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84) ![Kotlin](https://img.shields.io/badge/Kotlin-2.2.10-7F52FF) ![Compose](https://img.shields.io/badge/Jetpack%20Compose-Material3-4285F4) ![IA](https://img.shields.io/badge/IA%20entrenada-ninguna-lightgrey)
+![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84) ![Kotlin](https://img.shields.io/badge/Kotlin-2.2.10-7F52FF) ![Compose](https://img.shields.io/badge/Jetpack%20Compose-Material3-4285F4) ![Telegram Bot](https://img.shields.io/badge/Telegram%20Bot-Python%20%2B%20FastAPI-26A5E4) ![Gemini IA](https://img.shields.io/badge/IA-Gemini%203.5%20Flash%20Lite-8E75B2)
 
 ## 1. Problema e impacto
 
@@ -77,40 +77,67 @@ flowchart LR
 ./gradlew installStandardDebug  # estándar
 ```
 
+### 🤖 Probar el Bot de Telegram + IA y la sincronización bidireccional
+
+1. Copia `.env.example` como `bot-telegram/.env` y completa tus credenciales locales (`TELEGRAM_BOT_TOKEN`, `GEMINI_API_KEY`, `TELEGRAM_CHAT_ID`; **nunca subas `.env`**).
+2. Instala dependencias y levanta **Bot + API de sincronización** con un solo comando:
+   ```bash
+   cd bot-telegram
+   python -m venv venv
+   venv\Scripts\activate
+   pip install -r requirements.txt
+   python iniciar_todo.py
+   ```
+3. **Conectar con la app Android:**
+   - **Automático (App ↔ Bot):** pega la URL de la API (ej. `http://10.0.2.2:8000` en emulador o tu URL pública de Render usando `bot-telegram/render.yaml`) en el campo **URL del Bot IA** de la pantalla **Cierre**. Cada marca guardada se sincroniza en segundo plano y también puedes pulsar **Sincronizar ahora con Bot IA** o **Ver ediciones del Bot**.
+   - **Sin servidor (vía CSV):** desde **Cierre → Exportar CSV**, comparte `cierre-YYYY-MM-DD.csv` directo al chat del bot en Telegram (o prueba con `bot-telegram/ejemplo_cierre_app.csv`).
+4. En Telegram usa `/chatid`, `/resumen`, dicta ajustes por **voz o texto** (confirmando con botones inline), aprueba incidencias con `/incidencias` y descarga el Excel de 3 hojas (*Tareo*, *Incidencias*, *Auditoría*) con `/exportar`.
+
 ## 3. Modelos de IA y flujos
 
-> 🚫 **Sin modelo de IA entrenado.** Todo es determinista y local.
+La solución combina **cálculo 100% determinista y offline en la app Android** (sin alucinaciones ni alteración de la hora real) con un **asistente de IA generativa en Telegram** para dictado en lenguaje natural, clasificación de incidencias y consolidación del cierre.
 
-| Flujo | Regla | Código |
+| Herramienta o modelo | Para qué se usa | Dónde corre |
+|---|---|---|
+| **Gemini (`gemini-3.5-flash-lite`)** vía `google-genai` | Transcribe notas de voz y texto del residente de obra a JSON estructurado: horarios, descansos, tardanzas, horas extra, faltas de EPP y altas provisionales, emparejando contra la nómina real sincronizada | Parte de la solución (`bot-telegram/dictado_ia.py`) |
+| **Android `SpeechRecognizer`** | Dictado de voz local en el dispositivo para excepciones (el texto siempre se revisa antes de aplicar) | En el dispositivo Android |
+
+### Flujos de automatización y reglas deterministas
+
+| Flujo | Regla / comportamiento | Código |
 |---|---|---|
 | Cálculo de horas | Minutos a decimal: 7 h 48 min = 7.80 | `Calculo.kt` |
 | Tolerancia | ±5 min | `Jornada.toleranciaMin` |
 | Refrigerio | 12:00 a 13:00 no computable (jornada diurna) | `Jornada.DIURNA` |
 | Validación de jornada | Total semanal debe ser 48 h | `ValidacionJornada.kt` |
-| Excepciones | Texto interpretado por reglas | `InterpreteExcepciones.kt` |
-| Exportación | Cierre a CSV / XLSX | `ExportadorCierre*.kt` |
+| Excepciones locales | Texto interpretado por reglas | `InterpreteExcepciones.kt` |
+| Exportación móvil | Cierre a CSV / XLSX desde la app | `ExportadorCierre*.kt` |
+| Auto-sincronización App ↔ Bot | Observa cambios en Room y envía `POST /api/tareo/sync` en segundo plano (con fallback offline) | `TareoApp.kt`, `SyncClient.kt`, `api_sync.py` |
+| Fusión inteligente y Excel 3 hojas | Fusiona datos de la app sin sobrescribir ediciones de Telegram, genera alertas de EPP/extras/provisionales y exporta Excel (*Tareo*, *Incidencias*, *Auditoría*) | `estado_tareo.py`, `exportar_excel.py`, `telegram_bot.py` |
 
-| Componente opcional | Estado |
-|---|---|
-| Dictado por voz (excepciones) | Usa el `SpeechRecognizer` de Android del dispositivo; el texto siempre se revisa antes de interpretar |
-| Servicio local whisper | Solo aparece en `docs/plan-final.md` como plan. **No está integrado en el código** |
-
-El supervisor confirma, corrige o anula cada registro.
+- **Cómo se verifica el resultado (art. 2.3):** antes de aplicar cualquier cambio, el bot muestra la transcripción exacta y cada dato interpretado; cada registro mantiene trazabilidad por código (`TR-XXXX`), evidencia (`EV-ID` / `DIC-XXX`) y queda anotado en la hoja **Auditoría**.
+- **Quién decide al final:** la IA nunca modifica ni aprueba registros por su cuenta. El supervisor o residente confirma/descarta cada dictado y aprueba/rechaza cada incidencia (horas extra, EPP o alta provisional) con botones explícitos.
 
 ## 4. Arquitectura
 
 ```mermaid
 flowchart TD
-  app[app: navegación, pantallas, ViewModels] --> ui[core-ui: tema y componentes]
-  app --> data[core-data: Room, repositorios]
-  app --> dom[core-domain: reglas y cálculo]
+  app["app: navegación, pantallas, ViewModels, SyncClient"] --> ui["core-ui: tema y componentes"]
+  app --> data["core-data: Room, repositorios"]
+  app --> dom["core-domain: reglas y cálculo"]
   data --> dom
+  app -. "HTTP JSON / CSV" .-> api["bot-telegram/api_sync.py: FastAPI"]
+  api <--> estado[("estado_tareo.py + JSON por chat")]
+  bot["bot-telegram/telegram_bot.py"] <--> estado
+  bot --> ia["dictado_ia.py: Gemini 3.5 Flash Lite"]
+  bot --> xlsx["exportar_excel.py: Excel 3 hojas"]
 ```
 
 ```mermaid
 flowchart LR
   UI[Compose] --> VM[ViewModel Hilt] --> Repo[Repositorio] --> DB[(Room)]
   VM --> Dom[Reglas de dominio]
+  DB -. "Auto-sync" .-> API[FastAPI] <--> TG[Bot Telegram + Gemini]
 ```
 
 | Tecnología | Versión |
@@ -123,6 +150,9 @@ flowchart LR
 | KSP | 2.3.12 |
 | CameraX | 1.4.2 |
 | minSdk / targetSdk / compileSdk | 26 / 36 / 37 |
+| Python (Bot + API puente) | 3.9+ |
+| Google GenAI SDK (`gemini-3.5-flash-lite`) | >= 1.47.0 |
+| `python-telegram-bot` / FastAPI / Uvicorn | >= 22.5 / >= 0.115 / >= 0.32 |
 
 ## 5. Componentes reutilizados y licencias
 
@@ -138,8 +168,15 @@ flowchart LR
 | Kotlin / Coroutines | 2.2.10 / 1.11.0 | Apache-2.0 |
 | Android Gradle Plugin | 9.4.1 | Apache-2.0 |
 | JUnit 4 | 4.13.2 | EPL-1.0 |
+| `google-genai` (Gemini API SDK) | >= 1.47.0 | Apache-2.0 |
+| `python-telegram-bot` | >= 22.5 | LGPL-3.0 |
+| FastAPI | >= 0.115.0 | MIT |
+| Uvicorn | >= 0.32.0 | BSD-3-Clause |
+| `openpyxl` | >= 3.1.5 | MIT |
+| `python-dotenv` | >= 1.2.1 | BSD-3-Clause |
+| `requests` | >= 2.32.5 | Apache-2.0 |
 
-Sin claves, tokens ni datos personales. Datos de prueba ficticios.
+Sin claves, tokens ni datos personales en el repositorio (`.env` fuera de Git; solo nombres de variables en `.env.example`). Datos de prueba ficticios.
 
 ## 6. Equipo
 
