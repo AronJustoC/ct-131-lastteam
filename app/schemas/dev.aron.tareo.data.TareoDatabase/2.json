@@ -1,0 +1,196 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 2,
+    "identityHash": "2756fd92d70f54bffd6ef921862bfacb",
+    "entities": [
+      {
+        "tableName": "trabajadores",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `codigo` TEXT NOT NULL, `apellidos` TEXT NOT NULL, `nombres` TEXT NOT NULL, `tipoDocumento` TEXT NOT NULL, `numeroDocumento` TEXT NOT NULL, `celular` TEXT NOT NULL, `celularWhatsapp` INTEGER NOT NULL, `correo` TEXT NOT NULL, `especialidad` TEXT NOT NULL, `rango` TEXT, `estado` TEXT NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "codigo",
+            "columnName": "codigo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "apellidos",
+            "columnName": "apellidos",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nombres",
+            "columnName": "nombres",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tipoDocumento",
+            "columnName": "tipoDocumento",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "numeroDocumento",
+            "columnName": "numeroDocumento",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "celular",
+            "columnName": "celular",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "celularWhatsapp",
+            "columnName": "celularWhatsapp",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "correo",
+            "columnName": "correo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "especialidad",
+            "columnName": "especialidad",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "rango",
+            "columnName": "rango",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "estado",
+            "columnName": "estado",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_trabajadores_tipoDocumento_numeroDocumento",
+            "unique": true,
+            "columnNames": [
+              "tipoDocumento",
+              "numeroDocumento"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_trabajadores_tipoDocumento_numeroDocumento` ON `${TABLE_NAME}` (`tipoDocumento`, `numeroDocumento`)"
+          }
+        ]
+      },
+      {
+        "tableName": "asistencias",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `trabajadorId` INTEGER NOT NULL, `obra` TEXT NOT NULL, `fechaIngreso` TEXT NOT NULL, `ingresoReal` TEXT NOT NULL, `salidaReal` TEXT, `evidenciaIngreso` TEXT, `evidenciaSalida` TEXT, `jornadaNombre` TEXT NOT NULL DEFAULT 'Diurna', FOREIGN KEY(`trabajadorId`) REFERENCES `trabajadores`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "trabajadorId",
+            "columnName": "trabajadorId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "obra",
+            "columnName": "obra",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fechaIngreso",
+            "columnName": "fechaIngreso",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ingresoReal",
+            "columnName": "ingresoReal",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "salidaReal",
+            "columnName": "salidaReal",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "evidenciaIngreso",
+            "columnName": "evidenciaIngreso",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "evidenciaSalida",
+            "columnName": "evidenciaSalida",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "jornadaNombre",
+            "columnName": "jornadaNombre",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "'Diurna'"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_asistencias_trabajadorId",
+            "unique": false,
+            "columnNames": [
+              "trabajadorId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_asistencias_trabajadorId` ON `${TABLE_NAME}` (`trabajadorId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "trabajadores",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "trabajadorId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '2756fd92d70f54bffd6ef921862bfacb')"
+    ]
+  }
+}
