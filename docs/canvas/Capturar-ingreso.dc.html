@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Capturar asistencia — ingreso</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; padding: 28px 20px; background: #F4F6F9; font-family: Inter, system-ui, sans-serif; color: #12233A; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 10px">
+  <svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true">
+    <rect width="40" height="40" rx="10" fill="#12233A"></rect>
+    <circle cx="20" cy="24.5" r="10" fill="none" stroke="#FFFFFF" stroke-width="2.2"></circle>
+    <path d="M20 31v1.6M28 24.5h-1.6M12 24.5h1.6" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"></path>
+    <path d="M12 15.5a8 7.5 0 0 1 16 0z" fill="#FFD050"></path>
+    <rect x="9" y="14.5" width="22" height="3" rx="1.5" fill="#FFD050"></rect>
+    <path d="M20 8.6v5.4" stroke="#12233A" stroke-width="1.4" stroke-linecap="round"></path>
+    <path d="M15.5 24.8l3.2 3.2 5.8-6.2" fill="none" stroke="#FFD050" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>
+  </svg>
+  <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #0F6B63">TAREO EN OBRA</span>
+</div>
+
+  <p style="margin: 16px 0 0; font-size: 12px; font-weight: 700; color: #0F6B63">Evidencia fotográfica</p>
+  <h1 style="margin: 2px 0 12px; font-size: 26px; font-weight: 800; color: #12233A">Capturar asistencia — ingreso</h1>
+
+  <div style="position: relative; height: 300px; border-radius: 14px; background: #DCE3EC; overflow: hidden">
+    <img src="/_blob/f7e604f8296d515fcf427d4d74069e72" alt="Foto grupal del personal al ingreso del turno" style="display: block; width: 100%; height: 100%; object-fit: cover; object-position: left center">
+    <div style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 8px 12px; background: rgba(18, 35, 58, 0.82); color: #FFFFFF; font-size: 11px; line-height: 1.4">Obra Tai Loy · 05/12/2026 · 07:34:12 · INGRESO · Resp. Ing. R. Salas · ID EV-20261205-0734-01</div>
+  </div>
+
+  <div style="margin-top: 12px; background: #FFFFFF; border: 1px solid #E1E6EE; border-radius: 14px; overflow: hidden">
+    <div style="display: flex; justify-content: space-between; align-items: center; min-height: 48px; padding: 0 14px; border-bottom: 1px solid #E1E6EE;"><span style="font-size: 14px; color: #4A5568">Hora programada</span><span style="font-size: 17px; font-weight: 800">07:30</span></div>
+    <div style="display: flex; justify-content: space-between; align-items: center; min-height: 48px; padding: 0 14px; border-bottom: 1px solid #E1E6EE;"><span style="font-size: 14px; color: #4A5568">Hora real de captura</span><span style="font-size: 17px; font-weight: 800">07:34</span></div>
+    <div style="display: flex; justify-content: space-between; align-items: center; min-height: 48px; padding: 0 14px;"><span style="font-size: 14px; color: #4A5568">Hora computable</span><span style="font-size: 17px; font-weight: 800">07:30</span></div>
+  </div>
+  <p style="margin: 8px 2px 0; font-size: 12px; color: #4A5568">Dentro de tolerancia ±5 min. La hora original no se modifica.</p>
+
+  <button type="button" style="position: absolute; left: 20px; right: 20px; bottom: 28px; height: 52px; border: 0; border-radius: 14px; background: #FFD050; color: #12233A; font-family: inherit; font-weight: 700; font-size: 15px; cursor: pointer">Capturar ingreso</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

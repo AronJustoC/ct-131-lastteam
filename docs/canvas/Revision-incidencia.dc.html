@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Revisión de incidencia</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; padding: 28px 20px; background: #F4F6F9; font-family: Inter, system-ui, sans-serif; color: #12233A; overflow: hidden">
+  <div style="display: flex; align-items: center; gap: 10px">
+    <svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true">
+      <rect width="40" height="40" rx="10" fill="#12233A"></rect>
+      <circle cx="20" cy="24.5" r="10" fill="none" stroke="#FFFFFF" stroke-width="2.2"></circle>
+      <path d="M20 31v1.6M28 24.5h-1.6M12 24.5h1.6" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"></path>
+      <path d="M12 15.5a8 7.5 0 0 1 16 0z" fill="#FFD050"></path>
+      <rect x="9" y="14.5" width="22" height="3" rx="1.5" fill="#FFD050"></rect>
+      <path d="M20 8.6v5.4" stroke="#12233A" stroke-width="1.4" stroke-linecap="round"></path>
+      <path d="M15.5 24.8l3.2 3.2 5.8-6.2" fill="none" stroke="#FFD050" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>
+    </svg>
+    <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #0F6B63">TAREO EN OBRA</span>
+  </div>
+
+  <h1 style="margin: 18px 0 2px; font-size: 26px; font-weight: 800; color: #12233A">Revisión de incidencia</h1>
+  <p style="margin: 0 0 14px; font-size: 14px; color: #4A5568">Hora manual · EPP · Marco · 06/12</p>
+
+  <div style="display: flex; align-items: stretch; gap: 8px">
+    <div style="flex: 1; box-sizing: border-box; padding: 12px; background: #FFFFFF; border: 1px solid #E1E6EE; border-radius: 14px">
+      <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #4A5568">VALOR PREVIO</div>
+      <div style="margin-top: 6px; font-size: 16px; font-weight: 700; color: #4A5568; text-decoration: line-through">Sin verificación EPP</div>
+      <div style="margin-top: 4px; font-size: 12px; color: #4A5568">Se conserva en el historial</div>
+    </div>
+    <div style="flex: 1; box-sizing: border-box; padding: 12px; background: #12233A; color: #FFFFFF; border-radius: 14px">
+      <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em">VALOR VIGENTE</div>
+      <div style="margin-top: 4px; font-size: 24px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums">05:30</div>
+      <div style="margin-top: 2px; font-size: 12px; font-weight: 700">Origen manual · menor confiabilidad</div>
+    </div>
+  </div>
+
+  <div style="margin-top: 12px; background: #FFFFFF; border: 1px solid #E1E6EE; border-radius: 14px; padding: 4px 14px">
+    <div style="display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #E1E6EE; font-size: 13px"><span style="color: #4A5568">Tipo</span><span style="font-weight: 700; text-align: right">Hora manual · EPP</span></div>
+    <div style="display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #E1E6EE; font-size: 13px"><span style="color: #4A5568">Responsable</span><span style="font-weight: 700">[Encargado]</span></div>
+    <div style="display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; font-size: 13px"><span style="color: #4A5568">Evidencia</span><span style="font-weight: 700; text-align: right">Formato de respaldo adjunto</span></div>
+  </div>
+
+  <form style="display: flex; flex-direction: column; gap: 12px; margin-top: 18px" onsubmit="return false">
+    <div>
+      <label for="nombre" style="display: block; font-size: 12px; font-weight: 700; color: #4A5568; margin-bottom: 5px">Nombre completo</label>
+      <input id="nombre" type="text" autocomplete="off" placeholder="[Nombre completo]" style="box-sizing: border-box; width: 100%; height: 46px; padding: 0 12px; background: #FFFFFF; border: 1px solid #E1E6EE; border-radius: 10px; font-family: inherit; font-size: 14px; font-weight: 600; color: #12233A">
+    </div>
+    <div>
+      <label for="dni" style="display: block; font-size: 12px; font-weight: 700; color: #4A5568; margin-bottom: 5px">DNI</label>
+      <input id="dni" type="text" inputmode="numeric" autocomplete="off" placeholder="[DNI]" style="box-sizing: border-box; width: 100%; height: 46px; padding: 0 12px; background: #FFFFFF; border: 1px solid #E1E6EE; border-radius: 10px; font-family: inherit; font-size: 14px; font-weight: 600; color: #12233A">
+    </div>
+  </form><form style="margin-top: 14px" onsubmit="return false">
+    <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px">
+      <label for="motivo" style="font-size: 12px; font-weight: 700; color: #4A5568">Motivo de la revisión</label>
+      <span style="font-size: 12px; font-weight: 700; color: #0F6B63">Obligatorio</span>
+    </div>
+    <textarea id="motivo" required="" placeholder="[Motivo de la decisión]" style="box-sizing: border-box; display: block; width: 100%; height: 64px; padding: 10px 12px; resize: none; background: #FFFFFF; border: 1px solid #E1E6EE; border-radius: 10px; font-family: inherit; font-size: 14px; color: #12233A"></textarea>
+
+    <fieldset style="margin: 14px 0 0; padding: 0; border: 0; min-width: 0">
+      <legend style="padding: 0; margin-bottom: 5px; font-size: 12px; font-weight: 700; color: #4A5568">Decisión sobre la incidencia</legend>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <label style="display: flex; align-items: center; gap: 10px; box-sizing: border-box; min-height: 48px; padding: 0 14px; background: #FFFFFF; border: 1px solid #E1E6EE; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer"><input type="radio" name="decision" value="confirmar" required="" style="width: 20px; height: 20px; margin: 0; accent-color: #0F6B63">Confirmar corrección</label>
+        <label style="display: flex; align-items: center; gap: 10px; box-sizing: border-box; min-height: 48px; padding: 0 14px; background: #FFFFFF; border: 1px solid #E1E6EE; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer"><input type="radio" name="decision" value="mantener" style="width: 20px; height: 20px; margin: 0; accent-color: #0F6B63">Mantener registro</label>
+      </div>
+    </fieldset>
+  </form>
+
+  <p style="margin: 12px 0 0; font-size: 12px; line-height: 1.4; color: #4A5568">La hora original se conserva. Si cambian las horas, se avisa al trabajador.</p>
+
+  <button type="button" style="position: absolute; left: 20px; right: 20px; bottom: 28px; height: 52px; border: 0; border-radius: 14px; background: #FFD050; color: #12233A; font-family: inherit; font-weight: 700; font-size: 15px; cursor: pointer">Guardar revisión</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

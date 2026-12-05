@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Registro de personal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; padding: 28px 20px; background: #F4F6F9; font-family: Inter, system-ui, sans-serif; color: #12233A; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 10px">
+  <svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true">
+    <rect width="40" height="40" rx="10" fill="#12233A"></rect>
+    <circle cx="20" cy="24.5" r="10" fill="none" stroke="#FFFFFF" stroke-width="2.2"></circle>
+    <path d="M20 31v1.6M28 24.5h-1.6M12 24.5h1.6" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"></path>
+    <path d="M12 15.5a8 7.5 0 0 1 16 0z" fill="#FFD050"></path>
+    <rect x="9" y="14.5" width="22" height="3" rx="1.5" fill="#FFD050"></rect>
+    <path d="M20 8.6v5.4" stroke="#12233A" stroke-width="1.4" stroke-linecap="round"></path>
+    <path d="M15.5 24.8l3.2 3.2 5.8-6.2" fill="none" stroke="#FFD050" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>
+  </svg>
+  <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #0F6B63">TAREO EN OBRA</span>
+</div>
+<div style="margin-top: 14px; font-size: 12px; font-weight: 700; color: #0F6B63">Paso 1 de 2</div>
+<h1 style="margin: 2px 0 12px; font-size: 26px; font-weight: 800; color: #12233A">Registro de personal</h1><form style="display: flex; flex-direction: column; gap: 10px" onsubmit="return false">
+<div style="display: flex; gap: 10px"><div style="flex: 1; min-width: 0"><label for="apellidos" style="display: block; font-size: 12px; font-weight: 700; color: #4A5568; margin-bottom: 4px">Apellidos</label><input id="apellidos" type="text" value="Torres Quispe"  style="box-sizing: border-box; width: 100%; height: 42px; padding: 0 12px; background: #FFFFFF; border: 1px solid #E1E6EE; border-radius: 10px; font-family: inherit; font-size: 14px; font-weight: 600; color: #12233A"></div><div style="flex: 1; min-width: 0"><label for="nombres" style="display: block; font-size: 12px; font-weight: 700; color: #4A5568; margin-bottom: 4px">Nombres</label><input id="nombres" type="text" value="Ana María"  style="box-sizing: border-box; width: 100%; height: 42px; padding: 0 12px; background: #FFFFFF; border: 1px solid #E1E6EE; border-radius: 10px; font-family: inherit; font-size: 14px; font-weight: 600; color: #12233A"></div></div>
+<div style="display: flex; gap: 10px">
+<div style="flex: 1; min-width: 0"><label for="tipo-doc" style="display: block; font-size: 12px; font-weight: 700; color: #4A5568; margin-bottom: 4px">Tipo de documento</label><select id="tipo-doc" style="box-sizing: border-box; width: 100%; height: 42px; padding: 0 12px; background: #FFFFFF; border: 1px solid #E1E6EE; border-radius: 10px; font-family: inherit; font-size: 14px; font-weight: 600; color: #12233A"><option selected>DNI</option><option>Carné de extranjería</option></select></div>
+<div style="flex: 1; min-width: 0"><label for="num-doc" style="display: block; font-size: 12px; font-weight: 700; color: #4A5568; margin-bottom: 4px">Número de documento</label><input id="num-doc" type="text" value="74218318"  style="box-sizing: border-box; width: 100%; height: 42px; padding: 0 12px; background: #FFFFFF; border: 1px solid #E1E6EE; border-radius: 10px; font-family: inherit; font-size: 14px; font-weight: 600; color: #12233A"></div>
+</div>
+<div style="flex: 1; min-width: 0"><label for="cel-llamadas" style="display: block; font-size: 12px; font-weight: 700; color: #4A5568; margin-bottom: 4px">Celular para llamadas</label><input id="cel-llamadas" type="tel" value="987 654 321"  style="box-sizing: border-box; width: 100%; height: 42px; padding: 0 12px; background: #FFFFFF; border: 1px solid #E1E6EE; border-radius: 10px; font-family: inherit; font-size: 14px; font-weight: 600; color: #12233A"></div>
+<div style="display: flex; align-items: center; gap: 8px"><input id="mismo-wa" type="checkbox" checked style="width: 18px; height: 18px; margin: 0; accent-color: #12233A"><label for="mismo-wa" style="font-size: 13px; font-weight: 600; color: #12233A">Mi número de WhatsApp es el mismo que mi número de celular</label></div>
+<div><label for="cel-wa" style="display: block; font-size: 12px; font-weight: 700; color: #4A5568; margin-bottom: 4px">Celular para WhatsApp</label><div style="position: relative"><input id="cel-wa" type="tel" value="987 654 321" readonly aria-describedby="wa-nota" style="box-sizing: border-box; width: 100%; height: 42px; padding: 0 12px; background: #FFFFFF; border: 1px solid #E1E6EE; border-radius: 10px; font-family: inherit; font-size: 14px; font-weight: 600; color: #12233A; background: #EEF1F5; padding-right: 130px"><span id="wa-nota" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 12px; font-weight: 700; color: #4A5568">Copiado del celular</span></div></div>
+<div style="flex: 1; min-width: 0"><label for="correo" style="display: block; font-size: 12px; font-weight: 700; color: #4A5568; margin-bottom: 4px">Correo electrónico</label><input id="correo" type="email" value="ana.torres@correo.pe"  style="box-sizing: border-box; width: 100%; height: 42px; padding: 0 12px; background: #FFFFFF; border: 1px solid #E1E6EE; border-radius: 10px; font-family: inherit; font-size: 14px; font-weight: 600; color: #12233A"></div>
+<div><span style="display: block; font-size: 12px; font-weight: 700; color: #4A5568; margin-bottom: 4px">Fotos de referencia</span><div style="display: flex; gap: 8px"><div style="flex: 1; height: 96px; border-radius: 12px; background: #DCE3EC; box-sizing: border-box; padding: 8px 10px; display: flex; align-items: flex-end; color: #3A4658"><span style="font-size: 12px; font-weight: 700">Frontal</span></div><div style="flex: 1; height: 96px; border-radius: 12px; background: #DCE3EC; box-sizing: border-box; padding: 8px 10px; display: flex; align-items: flex-end; color: #3A4658"><span style="font-size: 12px; font-weight: 700">Perfil izquierdo</span></div><div style="flex: 1; height: 96px; border-radius: 12px; background: #DCE3EC; box-sizing: border-box; padding: 8px 10px; display: flex; align-items: flex-end; color: #3A4658"><span style="font-size: 12px; font-weight: 700">Perfil derecho</span></div></div></div>
+</form>
+<button type="button" style="position: absolute; left: 20px; right: 20px; bottom: 28px; height: 52px; border: 0; border-radius: 14px; background: #FFD050; color: #12233A; font-family: inherit; font-weight: 700; font-size: 15px; cursor: pointer">Continuar a información laboral</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
