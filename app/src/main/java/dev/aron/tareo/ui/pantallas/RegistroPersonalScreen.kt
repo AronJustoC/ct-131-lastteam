@@ -34,6 +34,7 @@ import dev.aron.tareo.domain.Validadores
 import dev.aron.tareo.ui.TareoViewModel
 import dev.aron.tareo.ui.componentes.BotonPrimario
 import dev.aron.tareo.ui.componentes.CampoConEtiqueta
+import dev.aron.tareo.ui.theme.Blanco
 import dev.aron.tareo.ui.theme.Error
 import dev.aron.tareo.ui.theme.NavyPrimary
 import dev.aron.tareo.ui.theme.TextoSecundario
@@ -108,10 +109,10 @@ fun RegistroPersonalScreen(vm: TareoViewModel, onVolver: () -> Unit, onGuardado:
         Row(verticalAlignment = Alignment.CenterVertically) {
             Checkbox(
                 checked = mismoWhatsapp, onCheckedChange = { mismoWhatsapp = it },
-                colors = CheckboxDefaults.colors(checkedColor = Amarillo, checkmarkColor = NavyPrimary, uncheckedColor = Color.White),
+                colors = CheckboxDefaults.colors(checkedColor = Amarillo, checkmarkColor = NavyPrimary, uncheckedColor = Blanco),
             )
             Spacer(Modifier.width(4.dp))
-            Text("Mi número de WhatsApp es el mismo que mi número de celular", color = Color.White, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+            Text("Mi número de WhatsApp es el mismo que mi número de celular", color = Blanco, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
         }
         CampoConEtiqueta(
             "Celular para WhatsApp",
@@ -122,7 +123,7 @@ fun RegistroPersonalScreen(vm: TareoViewModel, onVolver: () -> Unit, onGuardado:
         )
         CampoConEtiqueta("Correo electrónico", correo, { correo = it }, eCorreo)
         Column {
-            Text("Fotos de referencia", style = MaterialTheme.typography.labelSmall, color = Color.White, fontWeight = FontWeight.Bold)
+            Text("Fotos de referencia", style = MaterialTheme.typography.labelSmall, color = Blanco, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(4.dp))
             // Solo visual: sin captura todavía.
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

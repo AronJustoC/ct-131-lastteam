@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -19,16 +20,21 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import dev.aron.tareo.domain.EstadoRegistro
+import dev.aron.tareo.domain.ExportadorCierreCsv
+import dev.aron.tareo.domain.ExportadorCierreXlsx
+import dev.aron.tareo.domain.FilaCierreCsv
 import dev.aron.tareo.ui.FilaCierre
 import dev.aron.tareo.ui.TareoViewModel
 import dev.aron.tareo.ui.componentes.BotonPrimario
 import dev.aron.tareo.ui.componentes.EstadoChip
 import dev.aron.tareo.ui.componentes.TarjetaInfo
+import dev.aron.tareo.ui.theme.Blanco
 import dev.aron.tareo.ui.theme.NavyPrimary
 import dev.aron.tareo.ui.theme.Provisional
 import dev.aron.tareo.ui.theme.TextoSecundario
 import dev.aron.tareo.ui.theme.VerdeAzulado
 import java.io.File
+import java.time.LocalDate
 
 private fun FilaCierre.horas(): String = asistencia.computo?.horasDecimal?.toPlainString() ?: ""
 private fun FilaCierre.tardanza(): String = asistencia.computo?.tardanzaMin?.toString() ?: ""
@@ -36,7 +42,7 @@ private fun FilaCierre.estado(): String =
     if (trabajador.estado == EstadoRegistro.CONFIRMADO) "completo" else "provisional"
 
 @Composable
-fun CierreScreen(vm: TareoViewModel, onVolver: () -> Unit) {
+fun CierreScreen(vm: TareoViewModel, onReportar: (Long) -> Unit, onVolver: () -> Unit) {
     val ctx = LocalContext.current
     val filas by vm.cierre.collectAsState()
 
@@ -45,10 +51,13 @@ fun CierreScreen(vm: TareoViewModel, onVolver: () -> Unit) {
         titulo = "Jornada del ${vm.hoy}",
         onVolver = onVolver,
         cta = {
-            BotonPrimario("Exportar CSV", habilitado = filas.isNotEmpty(), onClick = { exportar(ctx, vm.hoy.toString(), filas) })
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                BotonPrimario("Exportar CSV", habilitado = filas.isNotEmpty(), onClick = { exportar(ctx, vm.hoy, filas) })
+                BotonPrimario("Exportar Excel", habilitado = filas.isNotEmpty(), onClick = { exportarXlsx(ctx, vm.hoy, filas) })
+            }
         },
     ) {
-        if (filas.isEmpty()) Text("Aún no hay asistencias hoy", color = androidx.compose.ui.graphics.Color.White)
+        if (filas.isEmpty()) Text("Aún no hay asistencias hoy", color = Blanco)
         TarjetaInfo {
             filas.forEachIndexed { i, f ->
                 if (i > 0) HorizontalDivider(Modifier.padding(vertical = 8.dp))
@@ -59,6 +68,12 @@ fun CierreScreen(vm: TareoViewModel, onVolver: () -> Unit) {
                             if (f.horas().isEmpty()) "Turno abierto" else "${f.horas()} h ordinarias",
                             style = MaterialTheme.typography.bodyMedium,
                         )
+                        f.asistencia.computo?.takeIf { it.extraMin > 0 }?.let { computo ->
+                            Text(
+                                "${computo.horasExtraDecimal.toPlainString()} h extra · ${computo.horasTotalDecimal.toPlainString()} h en total",
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
                         Text("Tardanza: ${f.tardanza().ifEmpty { "0" }} min", style = MaterialTheme.typography.bodySmall, color = TextoSecundario)
                     }
                     EstadoChip(
@@ -66,28 +81,21 @@ fun CierreScreen(vm: TareoViewModel, onVolver: () -> Unit) {
                         if (f.estado() == "completo") VerdeAzulado else Provisional,
                     )
                 }
+                TextButton(onClick = { onReportar(f.asistencia.id) }) {
+                    Text("Reportar disconformidad")
+                }
             }
         }
     }
 }
 
-private fun csv(s: String) = "\"" + s.replace("\"", "\"\"") + "\""
-
-private fun exportar(ctx: Context, fecha: String, filas: List<FilaCierre>) {
+private fun exportar(ctx: Context, fecha: LocalDate, filas: List<FilaCierre>) {
     val dir = File(ctx.cacheDir, "exportaciones").apply { mkdirs() }
-    val archivo = File(dir, "cierre-$fecha.csv")
-    val sb = StringBuilder("codigo,apellidos,nombres,obra,ingreso_real,salida_real,horas_ordinarias,tardanza_min,estado\n")
-    filas.forEach { f ->
-        val a = f.asistencia
-        sb.append(
-            listOf(
-                csv(f.trabajador.codigo), csv(f.trabajador.apellidos), csv(f.trabajador.nombres), csv(a.obra),
-                a.ingresoReal.toString(), a.salidaReal?.toString() ?: "",
-                f.horas(), f.tardanza(), f.estado(),
-            ).joinToString(","),
-        ).append('\n')
-    }
-    archivo.writeText(sb.toString())
+    val archivo = File(dir, ExportadorCierreCsv.nombreArchivo(fecha))
+    val contenido = ExportadorCierreCsv.generar(
+        filas.map { FilaCierreCsv(it.asistencia.fechaIngreso, it.trabajador, it.asistencia) },
+    )
+    archivo.writeText(contenido)
     val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", archivo)
     val envio = Intent(Intent.ACTION_SEND).apply {
         type = "text/csv"
@@ -95,4 +103,21 @@ private fun exportar(ctx: Context, fecha: String, filas: List<FilaCierre>) {
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
     ctx.startActivity(Intent.createChooser(envio, "Exportar CSV"))
+}
+
+private fun exportarXlsx(ctx: Context, fecha: LocalDate, filas: List<FilaCierre>) {
+    val dir = File(ctx.cacheDir, "exportaciones").apply { mkdirs() }
+    val archivo = File(dir, ExportadorCierreXlsx.nombreArchivo(fecha))
+    archivo.writeBytes(
+        ExportadorCierreXlsx.generar(
+            filas.map { FilaCierreCsv(it.asistencia.fechaIngreso, it.trabajador, it.asistencia) },
+        ),
+    )
+    val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", archivo)
+    val envio = Intent(Intent.ACTION_SEND).apply {
+        type = ExportadorCierreXlsx.MIME
+        putExtra(Intent.EXTRA_STREAM, uri)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    ctx.startActivity(Intent.createChooser(envio, "Exportar Excel"))
 }

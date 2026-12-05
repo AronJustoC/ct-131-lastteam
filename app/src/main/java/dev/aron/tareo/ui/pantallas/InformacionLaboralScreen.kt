@@ -20,6 +20,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dev.aron.tareo.ui.theme.Blanco
 import dev.aron.tareo.ui.theme.Borde
 import dev.aron.tareo.ui.theme.RadioGrande
 import dev.aron.tareo.ui.theme.RadioMedio
@@ -78,7 +79,7 @@ fun InformacionLaboralScreen(vm: TareoViewModel, trabajadorId: Long, onVolver: (
             }
         }
         Column {
-            Text("Especialidad", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color.White, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+            Text("Especialidad", style = MaterialTheme.typography.labelSmall, color = Blanco, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
             Spacer(Modifier.height(4.dp))
             Surface(
                 modifier = Modifier.fillMaxWidth(),
@@ -93,7 +94,7 @@ fun InformacionLaboralScreen(vm: TareoViewModel, trabajadorId: Long, onVolver: (
             if (intento && especialidad == null) Text("Selecciona una especialidad", color = Error, style = MaterialTheme.typography.bodySmall)
         }
         Column {
-            Text("Rango", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color.White, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+            Text("Rango", style = MaterialTheme.typography.labelSmall, color = Blanco, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
             Spacer(Modifier.height(4.dp))
             Surface(
                 modifier = Modifier.fillMaxWidth(),
@@ -125,6 +126,6 @@ fun InformacionLaboralScreen(vm: TareoViewModel, trabajadorId: Long, onVolver: (
             }
             if (intento && rango == null) Text("Selecciona un rango", color = Error, style = MaterialTheme.typography.bodySmall)
         }
-        Text("La obra se asigna al registrar asistencia, no en la ficha.", style = MaterialTheme.typography.bodySmall, color = androidx.compose.ui.graphics.Color.White)
+        Text("La obra se asigna al registrar asistencia, no en la ficha.", style = MaterialTheme.typography.bodySmall, color = Blanco)
     }
 }

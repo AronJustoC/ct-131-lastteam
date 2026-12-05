@@ -21,9 +21,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -35,12 +38,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.aron.tareo.ui.theme.Amarillo
+import dev.aron.tareo.ui.theme.Blanco
 import dev.aron.tareo.ui.theme.Borde
+import dev.aron.tareo.ui.theme.CampoLectura
+import dev.aron.tareo.ui.theme.Confirmado
 import dev.aron.tareo.ui.theme.Error
 import dev.aron.tareo.ui.theme.NavyPrimary
 import dev.aron.tareo.ui.theme.Observado
 import dev.aron.tareo.ui.theme.Provisional
 import dev.aron.tareo.ui.theme.Fondo
+import dev.aron.tareo.ui.theme.FormaPill
 import dev.aron.tareo.ui.theme.RadioMedio
 import dev.aron.tareo.ui.theme.RadioTarjeta
 import dev.aron.tareo.ui.theme.TextoSecundario
@@ -49,8 +56,6 @@ import dev.aron.tareo.ui.theme.Superficie
 import dev.aron.tareo.ui.theme.TareoTheme
 import dev.aron.tareo.ui.theme.VerdeAzulado
 
-private val FormaPill = RoundedCornerShape(50)
-
 /** Escala 0.96 mientras el botón está presionado (spring, solo transform). */
 @Composable
 private fun BotonPill(
@@ -58,6 +63,7 @@ private fun BotonPill(
     onClick: () -> Unit,
     modifier: Modifier,
     habilitado: Boolean,
+    cargando: Boolean,
     colores: androidx.compose.material3.ButtonColors,
     borde: BorderStroke?,
 ) {
@@ -74,13 +80,21 @@ private fun BotonPill(
             .fillMaxWidth()
             .height(52.dp)
             .graphicsLayer { scaleX = escala; scaleY = escala },
-        enabled = habilitado,
+        enabled = habilitado && !cargando,
         shape = FormaPill,
         border = borde,
         colors = colores,
         interactionSource = fuente,
     ) {
-        Text(text = texto, style = MaterialTheme.typography.titleMedium)
+        if (cargando) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(22.dp),
+                strokeWidth = 2.dp,
+                color = LocalContentColor.current,
+            )
+        } else {
+            Text(text = texto, style = MaterialTheme.typography.titleMedium)
+        }
     }
 }
 
@@ -90,8 +104,9 @@ fun BotonPrimario(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     habilitado: Boolean = true,
+    cargando: Boolean = false,
 ) = BotonPill(
-    texto, onClick, modifier, habilitado,
+    texto, onClick, modifier, habilitado, cargando,
     ButtonDefaults.buttonColors(
         containerColor = Amarillo,
         contentColor = NavyPrimary,
@@ -107,8 +122,9 @@ fun BotonSecundario(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     habilitado: Boolean = true,
+    cargando: Boolean = false,
 ) = BotonPill(
-    texto, onClick, modifier, habilitado,
+    texto, onClick, modifier, habilitado, cargando,
     ButtonDefaults.buttonColors(
         containerColor = Superficie,
         contentColor = NavyPrimary,
@@ -135,6 +151,19 @@ fun SuperficieTranslucida(
         content()
     }
 }
+
+/** Estados de tareo del canvas, con su color semántico. */
+enum class EstadoTareo(val etiqueta: String, val color: Color) {
+    CONFIRMADO("Confirmado", Confirmado),
+    PROVISIONAL("Provisional", Provisional),
+    OBSERVADO("Observado", Observado),
+}
+
+@Composable
+fun EstadoChip(
+    estado: EstadoTareo,
+    modifier: Modifier = Modifier,
+) = EstadoChip(texto = estado.etiqueta, color = estado.color, modifier = modifier)
 
 @Composable
 fun EstadoChip(
@@ -184,12 +213,12 @@ fun CampoConEtiqueta(
     /** Campo copiado/solo lectura: fondo gris claro y nota a la derecha. */
     nota: String? = null,
 ) {
-    val fondoCampo = if (nota != null) Color(0xFFEEF2F7) else Superficie.copy(alpha = 0.92f)
+    val fondoCampo = if (nota != null) CampoLectura else Superficie.copy(alpha = 0.92f)
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
             text = etiqueta,
             style = MaterialTheme.typography.labelSmall,
-            color = Color.White,
+            color = Blanco,
             fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
         )
         Spacer(modifier = Modifier.height(4.dp))
@@ -233,6 +262,24 @@ fun CampoConEtiqueta(
     }
 }
 
+/** Alias del canvas: campo de texto con etiqueta superior. */
+@Composable
+fun CampoTexto(
+    etiqueta: String,
+    valor: String,
+    onValor: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    error: String? = null,
+    nota: String? = null,
+) = CampoConEtiqueta(
+    etiqueta = etiqueta,
+    valor = valor,
+    onValor = onValor,
+    error = error,
+    modifier = modifier,
+    nota = nota,
+)
+
 /** Select tipo dropdown (canvas): valor actual con flecha, menú con opciones. */
 @Composable
 fun SelectorConEtiqueta(
@@ -244,7 +291,7 @@ fun SelectorConEtiqueta(
 ) {
     var abierto by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     Column(modifier = modifier.fillMaxWidth()) {
-        Text(etiqueta, style = MaterialTheme.typography.labelSmall, color = Color.White,
+        Text(etiqueta, style = MaterialTheme.typography.labelSmall, color = Blanco,
             fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
         Spacer(modifier = Modifier.height(4.dp))
         Box {
@@ -272,62 +319,132 @@ fun SelectorConEtiqueta(
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFFF4F6F9)
+@Preview(showBackground = true, name = "Botón primario")
 @Composable
 private fun BotonPrimarioPreview() {
     TareoTheme {
-        BotonPrimario(
-            texto = "Guardar",
-            onClick = {},
-            modifier = Modifier.padding(16.dp),
-        )
-    }
-}
-
-@Preview(showBackground = true, backgroundColor = 0xFFF4F6F9)
-@Composable
-private fun BotonSecundarioPreview() {
-    TareoTheme {
-        BotonSecundario(
-            texto = "Cancelar",
-            onClick = {},
-            modifier = Modifier.padding(16.dp),
-        )
-    }
-}
-
-@Preview(showBackground = true, backgroundColor = 0xFFF4F6F9)
-@Composable
-private fun EstadoChipPreview() {
-    TareoTheme {
-        EstadoChip(
-            texto = "Confirmado",
-            color = VerdeAzulado,
-            modifier = Modifier.padding(16.dp),
-        )
-    }
-}
-
-@Preview(showBackground = true, backgroundColor = 0xFFF4F6F9)
-@Composable
-private fun TarjetaInfoPreview() {
-    TareoTheme {
-        TarjetaInfo(modifier = Modifier.padding(16.dp)) {
-            Text(text = "Tarjeta de información")
+        Surface(color = Fondo) {
+            BotonPrimario(
+                texto = "Guardar",
+                onClick = {},
+                modifier = Modifier.padding(16.dp),
+            )
         }
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFFF4F6F9)
+@Preview(showBackground = true, name = "Botón primario · estados")
+@Composable
+private fun BotonPrimarioEstadosPreview() {
+    TareoTheme {
+        Surface(color = Fondo) {
+            Column(Modifier.padding(16.dp)) {
+                BotonPrimario(texto = "Guardar", onClick = {})
+                Spacer(Modifier.height(12.dp))
+                BotonPrimario(texto = "Guardando", onClick = {}, cargando = true)
+                Spacer(Modifier.height(12.dp))
+                BotonPrimario(texto = "Guardar", onClick = {}, habilitado = false)
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "Botón secundario")
+@Composable
+private fun BotonSecundarioPreview() {
+    TareoTheme {
+        Surface(color = Fondo) {
+            BotonSecundario(
+                texto = "Cancelar",
+                onClick = {},
+                modifier = Modifier.padding(16.dp),
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "Botón secundario · estados")
+@Composable
+private fun BotonSecundarioEstadosPreview() {
+    TareoTheme {
+        Surface(color = Fondo) {
+            Column(Modifier.padding(16.dp)) {
+                BotonSecundario(texto = "Cancelar", onClick = {})
+                Spacer(Modifier.height(12.dp))
+                BotonSecundario(texto = "Cancelando", onClick = {}, cargando = true)
+                Spacer(Modifier.height(12.dp))
+                BotonSecundario(texto = "Cancelar", onClick = {}, habilitado = false)
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "Chips de estado")
+@Composable
+private fun EstadoChipPreview() {
+    TareoTheme {
+        Surface(color = Fondo) {
+            Column(Modifier.padding(16.dp)) {
+                EstadoTareo.entries.forEach { estado ->
+                    EstadoChip(estado = estado)
+                    Spacer(Modifier.height(8.dp))
+                }
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "Tarjeta información")
+@Composable
+private fun TarjetaInfoPreview() {
+    TareoTheme {
+        Surface(color = Fondo) {
+            TarjetaInfo(modifier = Modifier.padding(16.dp)) {
+                Text(text = "Tarjeta de información")
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "Campo de texto")
 @Composable
 private fun CampoConEtiquetaPreview() {
     TareoTheme {
-        CampoConEtiqueta(
-            etiqueta = "DNI",
-            valor = "",
-            onValor = {},
-            error = "Ingresa un DNI válido",
-            modifier = Modifier.padding(16.dp),
-        )
+        Surface(color = Fondo) {
+            CampoConEtiqueta(
+                etiqueta = "DNI",
+                valor = "",
+                onValor = {},
+                error = "Ingresa un DNI válido",
+                modifier = Modifier.padding(16.dp),
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "Catálogo del sistema de diseño")
+@Composable
+private fun CatalogoComponentesPreview() {
+    TareoTheme {
+        Surface(color = Fondo) {
+            Column(Modifier.padding(16.dp)) {
+                Text("Botones", style = MaterialTheme.typography.titleMedium, color = NavyPrimary)
+                Spacer(Modifier.height(8.dp))
+                BotonPrimario(texto = "Continuar", onClick = {})
+                Spacer(Modifier.height(8.dp))
+                BotonSecundario(texto = "Cancelar", onClick = {})
+                Spacer(Modifier.height(16.dp))
+                Text("Estados", style = MaterialTheme.typography.titleMedium, color = NavyPrimary)
+                Spacer(Modifier.height(8.dp))
+                EstadoTareo.entries.forEach { EstadoChip(estado = it) }
+                Spacer(Modifier.height(16.dp))
+                TarjetaInfo {
+                    Text("Ana Torres Quispe", style = MaterialTheme.typography.titleSmall, color = NavyPrimary)
+                    Text("Confirmado 07:02", style = MaterialTheme.typography.bodySmall, color = TextoSecundario)
+                }
+                Spacer(Modifier.height(16.dp))
+                CampoConEtiqueta(etiqueta = "DNI", valor = "74218318", onValor = {}, error = null)
+            }
+        }
     }
 }

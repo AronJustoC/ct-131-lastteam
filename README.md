@@ -1,70 +1,161 @@
 <p align="center"><img src="https://raw.githubusercontent.com/AECODE-ConstruThon/correo-assets/main/encabezado-construthon.jpg" alt="ConstruThon: un edificio dibujado con letras y símbolos de código" width="100%"></p>
 
-# Nombre de tu proyecto
+# Tareo en obra
 
-> **ConstruThon 2026** · Equipo **CT-___** · _Nombre del equipo_
-> Escribe aquí en una sola frase qué hace tu solución y para quién.
+> **ConstruThon 2026** · Control de asistencia para obras de construcción.
+> Registra ingreso y salida del personal, marca estados de tareo y calcula horas decimales para planillas.
 
-Este README es parte de la evaluación: el jurado y el agente revisor lo leen primero. Reemplaza cada texto en _cursiva_ por el tuyo y borra las indicaciones. Si una sección no aplica, escribe «No aplica» y explica por qué.
+Aplicación Android para residentes de obra, supervisores y jefes de cuadrilla que necesitan llevar el tareo diario del personal sin depender de cuadernos ni planillas manuales.
 
-## Antes de entregar
 
-- [ ] La solución abre y completa su caso de uso principal **sin errores** (bases, art. 6.5).
-- [ ] Hay un enlace o canal para probarla (enlace, bot de Telegram o WhatsApp, formulario u otro) y **seguirá disponible hasta el final del Demo Day** (6.2 y 6.4).
-- [ ] Agregué como miembro de este repositorio la cuenta de AECODE que indica el correo de habilitación (6.3).
-- [ ] No hay claves, contraseñas ni datos personales en el repositorio **ni en su historial** (7.5).
-- [ ] Usé solo datos de prueba o públicos (2.7).
-- [ ] Declaré la IA que usé y los componentes reutilizados (secciones 3 y 5).
-- [ ] Envié el formulario de entrega con el enlace de este repositorio.
+![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84) ![Kotlin](https://img.shields.io/badge/Kotlin-2.2.10-7F52FF) ![Compose](https://img.shields.io/badge/Jetpack%20Compose-Material3-4285F4) ![IA](https://img.shields.io/badge/IA%20entrenada-ninguna-lightgrey)
 
-## 1. Problema e impacto — criterio A (25 puntos)
+## 1. Problema e impacto
 
-- **El problema real:** _¿Qué situación del sector AEC o de la educación tech digital resuelves? Que esté bien delimitada: dónde ocurre, a quién afecta._
-- **Para quién es:** _¿Quién usa la solución?_
-- **Qué cambia con ella:** _¿Qué hacía esa persona antes y qué hace ahora?_
+### 🔎 Cómo se investigó
 
-## 2. Cómo probar la solución — criterio B (25 puntos)
+| Paso | Método |
+|---|---|
+| 1 | Observar el tareo en papel / planilla |
+| 2 | Listar los pasos del cierre de jornada |
+| 3 | Ubicar dónde se pierden minutos |
+| 4 | Convertir cada pérdida en una regla de la app |
 
-- **Enlace o canal de prueba:** _URL, bot o formulario._
-- **Acceso:** _Si pide usuario o clave de prueba, ponlos aquí (solo datos de prueba, nunca reales)._
-- **Caso de uso principal, paso a paso:**
-  1. _Paso 1_
-  2. _Paso 2_
-  3. _Resultado que debe ver quien prueba_
-- **Qué hace la solución con la información:** _Avisa, recomienda, automatiza o guía una decisión. Mostrar datos en un tablero no basta._
-- **Ejecución local (opcional):** _Comandos para correrla, versión de las herramientas y qué variables de `.env.example` hay que completar._
+> Fuente de los hallazgos: **supuesto a validar**. No hay entrevistas ni mediciones de campo en el repo.
 
-## 3. Uso de IA — criterio C (15 puntos)
+| Hallazgo | Fuente |
+|---|---|
+| El tareo se anota en cuaderno y se pasa a planilla después | Supuesto a validar |
+| Minutos de tardanza y refrigerio se calculan a mano | Supuesto a validar |
+| Horas en formato 7:48 generan error al pasar a decimal (7.80) | Regla de negocio del código (`Calculo.kt`) |
+| Sin evidencia de quién ingresó | Supuesto a validar |
 
-| Herramienta o modelo | Para qué se usa | Dónde corre |
+### ⏱️ Antes vs después
+
+```mermaid
+flowchart LR
+  subgraph Antes
+    A1[Anotar en papel] --> A2[Pasar a planilla de noche] --> A3[Calcular horas a mano] --> A4[Corregir errores]
+  end
+  subgraph Despues
+    D1[Identificar] --> D2[Capturar foto] --> D3[Horas automáticas] --> D4[Cierre y exportar]
+  end
+```
+
+### 📱 Por qué app móvil
+
+| Criterio | 📱 Móvil | 💻 Web | 📄 Papel |
+|---|---|---|---|
+| Control en obra, sin computadora | Sí | No | Sí |
+| Registro en el momento | Sí | Parcial | Sí |
+| Cámara como evidencia | Sí | Parcial | No |
+| Poca conectividad | Sí (datos locales) | No | Sí |
+| Cálculo automático de horas | Sí | Sí | No |
+
+## 2. Cómo probar la solución
+
+```mermaid
+flowchart LR
+  I[Inicio] --> P[Personal] --> G[Ingreso: identificar y capturar] --> S[Salida] --> C[Cierre]
+```
+
+1. Instalar la app (flavor `demoDebug` o `standardDebug`).
+2. **Personal**: registrar un trabajador ficticio.
+3. **Ingreso**: buscarlo, identificarlo y capturar la foto.
+4. **Salida**: marcar la salida.
+5. **Cierre**: revisar horas decimales y confirmar.
+
+| Dato | Valor |
+|---|---|
+| Acceso | Sin usuario ni clave |
+| Datos | Ficticios, locales |
+| Requisitos | JDK 17, SDK `compileSdk 37`, Android 8.0+ |
+
+```bash
+./gradlew --no-daemon testDebugUnitTest assembleDebug
+./gradlew installDemoDebug      # demo
+./gradlew installStandardDebug  # estándar
+```
+
+## 3. Modelos de IA y flujos
+
+> 🚫 **Sin modelo de IA entrenado.** Todo es determinista y local.
+
+| Flujo | Regla | Código |
 |---|---|---|
-| _Ej.: Claude, ChatGPT, Gemini u otra_ | _Ej.: clasificar reportes de obra_ | _Parte de la solución / apoyo para construirla_ |
+| Cálculo de horas | Minutos a decimal: 7 h 48 min = 7.80 | `Calculo.kt` |
+| Tolerancia | ±5 min | `Jornada.toleranciaMin` |
+| Refrigerio | 12:00 a 13:00 no computable (jornada diurna) | `Jornada.DIURNA` |
+| Validación de jornada | Total semanal debe ser 48 h | `ValidacionJornada.kt` |
+| Excepciones | Texto interpretado por reglas | `InterpreteExcepciones.kt` |
+| Exportación | Cierre a CSV / XLSX | `ExportadorCierre*.kt` |
 
-- **Flujos de automatización o agentes:** _Cuáles y qué hace cada uno. Se valoran dentro de este criterio (art. 7.1)._
-- **Cómo se verifica el resultado:** _De dónde sale cada resultado y cómo lo comprueba la persona (art. 2.3)._
-- **Quién decide al final:** _La solución fortalece el criterio profesional y no lo sustituye. Explica cómo queda la decisión en la persona._
+| Componente opcional | Estado |
+|---|---|
+| Dictado por voz (excepciones) | Usa el `SpeechRecognizer` de Android del dispositivo; el texto siempre se revisa antes de interpretar |
+| Servicio local whisper | Solo aparece en `docs/plan-final.md` como plan. **No está integrado en el código** |
 
-## 4. Viabilidad — criterio D (10 puntos)
+El supervisor confirma, corrige o anula cada registro.
 
-- **Costo de operación:** _Estimado mensual, por uso o por usuario._
-- **Límites:** _Qué no hace todavía o dónde puede fallar._
-- **Datos necesarios:** _Qué datos requiere para funcionar de verdad y de dónde saldrían._
-- **Qué falta para un piloto:** _Los 3 pasos siguientes._
+## 4. Arquitectura
+
+```mermaid
+flowchart TD
+  app[app: navegación, pantallas, ViewModels] --> ui[core-ui: tema y componentes]
+  app --> data[core-data: Room, repositorios]
+  app --> dom[core-domain: reglas y cálculo]
+  data --> dom
+```
+
+```mermaid
+flowchart LR
+  UI[Compose] --> VM[ViewModel Hilt] --> Repo[Repositorio] --> DB[(Room)]
+  VM --> Dom[Reglas de dominio]
+```
+
+| Tecnología | Versión |
+|---|---|
+| Kotlin | 2.2.10 |
+| Android Gradle Plugin | 9.4.1 |
+| Compose BOM / Material3 | 2026.09.00 |
+| Room | 2.8.5 |
+| Hilt | 2.59 |
+| KSP | 2.3.12 |
+| CameraX | 1.4.2 |
+| minSdk / targetSdk / compileSdk | 26 / 36 / 37 |
 
 ## 5. Componentes reutilizados y licencias
 
-La solución se construye durante el hackathon (6.6). Se pueden reutilizar librerías abiertas y componentes propios previos, **declarados aquí**. El equipo responde por las licencias de lo que use (7.4).
-
-| Componente | Origen y licencia | ¿Existía antes del 5 de diciembre? |
+| Componente | Versión | Licencia |
 |---|---|---|
-| _Ej.: librería X_ | _Enlace y licencia_ | _Sí / No_ |
+| Jetpack Compose + Material3 (BOM) | 2026.09.00 | Apache-2.0 |
+| Navigation Compose | 2.10.2 | Apache-2.0 |
+| Room | 2.8.5 | Apache-2.0 |
+| Hilt / Hilt Navigation Compose | 2.59 / 1.3.0 | Apache-2.0 |
+| CameraX | 1.4.2 | Apache-2.0 |
+| AndroidX Core-ktx / Activity / Lifecycle | 1.18.0 / 1.13.0 / 2.11.0 | Apache-2.0 |
+| KSP | 2.3.12 | Apache-2.0 |
+| Kotlin / Coroutines | 2.2.10 / 1.11.0 | Apache-2.0 |
+| Android Gradle Plugin | 9.4.1 | Apache-2.0 |
+| JUnit 4 | 4.13.2 | EPL-1.0 |
+
+Sin claves, tokens ni datos personales. Datos de prueba ficticios.
 
 ## 6. Equipo
 
-| Nombre | Rol |
+Equipo ConstruThon 2026. No se publican nombres ni datos personales.
+
+## 7. Demo
+
+▶️ [Demo HTML interactiva (artifact)](https://claude.ai/artifact/PNWfj91rrtnkX2YPjWxNq2) · [copia local](docs/demo/index.html)
+
+| | |
 |---|---|
-| _Nombre y apellido_ | _Qué hizo_ |
-
-## 7. Demo (opcional)
-
-_Enlace a un video de hasta 3 minutos._
+| ![Inicio](docs/img/01-inicio.png) | ![Personal](docs/img/02-personal.png) |
+| **Inicio**: accesos a Personal, Ingreso y Cierre | **Personal**: lista vacía de trabajadores |
+| ![Personal lleno](docs/img/03-personal-llenado.png) | ![Ingreso](docs/img/05-ingreso.png) |
+| **Personal**: trabajadores ficticios cargados | **Ingreso**: pantalla de identificación |
+| ![Búsqueda](docs/img/06-ingreso-busqueda.png) | ![Captura](docs/img/07-captura.png) |
+| **Búsqueda**: se filtra al trabajador | **Captura**: foto como evidencia |
+| ![Tras captura](docs/img/08-tras-captura.png) | |
+| **Tras captura**: ingreso registrado | |

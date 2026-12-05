@@ -1,0 +1,565 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 4,
+    "identityHash": "0df5c52c3af735e0444103b1214c48a9",
+    "entities": [
+      {
+        "tableName": "trabajadores",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `codigo` TEXT NOT NULL, `apellidos` TEXT NOT NULL, `nombres` TEXT NOT NULL, `tipoDocumento` TEXT NOT NULL, `numeroDocumento` TEXT NOT NULL, `celular` TEXT NOT NULL, `celularWhatsapp` INTEGER NOT NULL, `correo` TEXT NOT NULL, `especialidad` TEXT NOT NULL, `rango` TEXT, `estado` TEXT NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "codigo",
+            "columnName": "codigo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "apellidos",
+            "columnName": "apellidos",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nombres",
+            "columnName": "nombres",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tipoDocumento",
+            "columnName": "tipoDocumento",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "numeroDocumento",
+            "columnName": "numeroDocumento",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "celular",
+            "columnName": "celular",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "celularWhatsapp",
+            "columnName": "celularWhatsapp",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "correo",
+            "columnName": "correo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "especialidad",
+            "columnName": "especialidad",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "rango",
+            "columnName": "rango",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "estado",
+            "columnName": "estado",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_trabajadores_tipoDocumento_numeroDocumento",
+            "unique": true,
+            "columnNames": [
+              "tipoDocumento",
+              "numeroDocumento"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_trabajadores_tipoDocumento_numeroDocumento` ON `${TABLE_NAME}` (`tipoDocumento`, `numeroDocumento`)"
+          }
+        ]
+      },
+      {
+        "tableName": "asistencias",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `trabajadorId` INTEGER NOT NULL, `obra` TEXT NOT NULL, `fechaIngreso` TEXT NOT NULL, `ingresoReal` TEXT NOT NULL, `salidaReal` TEXT, `evidenciaIngreso` TEXT, `evidenciaSalida` TEXT, `jornadaNombre` TEXT NOT NULL DEFAULT 'Diurna', `ingresoProgramado` TEXT, `salidaProgramada` TEXT, `estado` TEXT NOT NULL DEFAULT 'CONFIRMADO', FOREIGN KEY(`trabajadorId`) REFERENCES `trabajadores`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "trabajadorId",
+            "columnName": "trabajadorId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "obra",
+            "columnName": "obra",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fechaIngreso",
+            "columnName": "fechaIngreso",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ingresoReal",
+            "columnName": "ingresoReal",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "salidaReal",
+            "columnName": "salidaReal",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "evidenciaIngreso",
+            "columnName": "evidenciaIngreso",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "evidenciaSalida",
+            "columnName": "evidenciaSalida",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "jornadaNombre",
+            "columnName": "jornadaNombre",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "'Diurna'"
+          },
+          {
+            "fieldPath": "ingresoProgramado",
+            "columnName": "ingresoProgramado",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "salidaProgramada",
+            "columnName": "salidaProgramada",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "estado",
+            "columnName": "estado",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "'CONFIRMADO'"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_asistencias_fechaIngreso",
+            "unique": false,
+            "columnNames": [
+              "fechaIngreso"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_asistencias_fechaIngreso` ON `${TABLE_NAME}` (`fechaIngreso`)"
+          },
+          {
+            "name": "index_asistencias_trabajadorId_salidaReal",
+            "unique": false,
+            "columnNames": [
+              "trabajadorId",
+              "salidaReal"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_asistencias_trabajadorId_salidaReal` ON `${TABLE_NAME}` (`trabajadorId`, `salidaReal`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "trabajadores",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "trabajadorId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "incidencias_epp",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `asistenciaId` INTEGER NOT NULL, `elemento` TEXT NOT NULL, `estado` TEXT NOT NULL, `nota` TEXT, FOREIGN KEY(`asistenciaId`) REFERENCES `asistencias`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "asistenciaId",
+            "columnName": "asistenciaId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "elemento",
+            "columnName": "elemento",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "estado",
+            "columnName": "estado",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nota",
+            "columnName": "nota",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_incidencias_epp_asistenciaId",
+            "unique": false,
+            "columnNames": [
+              "asistenciaId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_incidencias_epp_asistenciaId` ON `${TABLE_NAME}` (`asistenciaId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "asistencias",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "asistenciaId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "excepciones",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `trabajadorId` INTEGER, `fecha` TEXT NOT NULL, `textoOriginal` TEXT NOT NULL, `interpretacion` TEXT, `estado` TEXT NOT NULL DEFAULT 'PENDIENTE', `asistenciaId` INTEGER, `persona` TEXT NOT NULL DEFAULT '', `creada` TEXT, `tipo` TEXT, `minutos` INTEGER, `hora` TEXT, FOREIGN KEY(`trabajadorId`) REFERENCES `trabajadores`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`asistenciaId`) REFERENCES `asistencias`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "trabajadorId",
+            "columnName": "trabajadorId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "fecha",
+            "columnName": "fecha",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "textoOriginal",
+            "columnName": "textoOriginal",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "interpretacion",
+            "columnName": "interpretacion",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "estado",
+            "columnName": "estado",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "'PENDIENTE'"
+          },
+          {
+            "fieldPath": "asistenciaId",
+            "columnName": "asistenciaId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "persona",
+            "columnName": "persona",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "''"
+          },
+          {
+            "fieldPath": "creada",
+            "columnName": "creada",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "tipo",
+            "columnName": "tipo",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "minutos",
+            "columnName": "minutos",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "hora",
+            "columnName": "hora",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_excepciones_trabajadorId_fecha",
+            "unique": false,
+            "columnNames": [
+              "trabajadorId",
+              "fecha"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_excepciones_trabajadorId_fecha` ON `${TABLE_NAME}` (`trabajadorId`, `fecha`)"
+          },
+          {
+            "name": "index_excepciones_asistenciaId",
+            "unique": false,
+            "columnNames": [
+              "asistenciaId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_excepciones_asistenciaId` ON `${TABLE_NAME}` (`asistenciaId`)"
+          },
+          {
+            "name": "index_excepciones_fecha",
+            "unique": false,
+            "columnNames": [
+              "fecha"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_excepciones_fecha` ON `${TABLE_NAME}` (`fecha`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "trabajadores",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "trabajadorId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "asistencias",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "asistenciaId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "disconformidades",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `asistenciaId` INTEGER NOT NULL, `motivo` TEXT NOT NULL, `comentario` TEXT NOT NULL, `fecha` TEXT NOT NULL, `estado` TEXT NOT NULL, FOREIGN KEY(`asistenciaId`) REFERENCES `asistencias`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "asistenciaId",
+            "columnName": "asistenciaId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "motivo",
+            "columnName": "motivo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "comentario",
+            "columnName": "comentario",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fecha",
+            "columnName": "fecha",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "estado",
+            "columnName": "estado",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_disconformidades_asistenciaId",
+            "unique": false,
+            "columnNames": [
+              "asistenciaId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_disconformidades_asistenciaId` ON `${TABLE_NAME}` (`asistenciaId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "asistencias",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "asistenciaId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "historial_alertas",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `alertaId` INTEGER NOT NULL, `anterior` TEXT NOT NULL, `nuevo` TEXT NOT NULL, `responsable` TEXT NOT NULL, `fecha` TEXT NOT NULL, FOREIGN KEY(`alertaId`) REFERENCES `disconformidades`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "alertaId",
+            "columnName": "alertaId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "anterior",
+            "columnName": "anterior",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nuevo",
+            "columnName": "nuevo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "responsable",
+            "columnName": "responsable",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fecha",
+            "columnName": "fecha",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_historial_alertas_alertaId",
+            "unique": false,
+            "columnNames": [
+              "alertaId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_historial_alertas_alertaId` ON `${TABLE_NAME}` (`alertaId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "disconformidades",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "alertaId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '0df5c52c3af735e0444103b1214c48a9')"
+    ]
+  }
+}
