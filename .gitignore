@@ -25,3 +25,8 @@ Thumbs.db
 .idea/
 .vscode/
 *.log
+local.properties
+.gradle/
+build/
+/app/build/
+.kotlin/

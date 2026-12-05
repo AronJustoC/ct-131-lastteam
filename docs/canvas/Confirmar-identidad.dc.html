@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Identificación del personal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; padding: 28px 20px; background: linear-gradient(rgba(244,246,249,0.6), rgba(244,246,249,0.6)), url(/_blob/ec546a520dc0615026f551d7d8fb17f7) center/cover no-repeat; font-family: Inter, system-ui, sans-serif; color: #12233A; overflow: hidden">
+  <div style="display: flex; align-items: center; gap: 10px">
+    <img src="/_blob/02db8cab0623ef3f5eb307d36b3ae7da" width="32" height="32" alt="Logo Tareo en obra" style="display:block;border-radius:7px">
+      
+      
+      
+      
+      
+      
+      
+    
+    <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #0F6B63">TAREO EN OBRA</span>
+  </div>
+
+  <p style="margin: 16px 0 0; font-size: 12px; font-weight: 700; color: #0F6B63">Situación A · Personal registrado</p>
+  <h1 style="margin: 2px 0 0; font-size: 26px; font-weight: 800; color: #12233A">Identificación del personal</h1>
+  <div style="display: flex; gap: 12px; align-items: center; margin-top: 12px; background: #FFFFFF; border: 1px solid #E1E6EE; border-radius: 14px; padding: 10px">
+    <img src="/_blob/952af58d425e1dc07bf90f570bde4a7e" alt="Recorte de la persona 05, captura R01" style="width: 64px; height: 76px; flex: none; object-fit: cover; border-radius: 10px">
+    <div style="flex: 1">
+      <div style="font-size: 12px; color: #4A5568">Sugerencia de IA · persona 05 · R01</div>
+      <div style="font-size: 17px; font-weight: 800; margin-top: 2px">Ana Torres</div>
+      <span style="display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 700; color: #7A5200; background: #FFF3CC; border-radius: 999px; padding: 3px 10px">92% de coincidencia · confirmar</span>
+    </div>
+  </div>
+
+  <label for="buscar" style="display: block; margin-top: 14px; font-size: 13px; font-weight: 700">Buscar en personal registrado</label>
+  <input id="buscar" type="text" placeholder="Nombre o código" value="Torres" style="display: block; width: 100%; box-sizing: border-box; height: 46px; margin-top: 6px; padding: 0 14px; border: 1px solid #E1E6EE; border-radius: 10px; background: #FFFFFF; font-family: inherit; font-size: 15px; color: #12233A">
+
+  <div role="radiogroup" aria-label="Resultados" style="margin-top: 12px; border: 1px solid #E1E6EE; border-radius: 14px; overflow: hidden; background: #FFFFFF">
+      <label style="display: flex; align-items: flex-start; gap: 12px; box-sizing: border-box; padding: 12px 14px; cursor: pointer; background: #FFFFFF;  box-shadow: inset 0 0 0 2px #12233A;">
+        <input type="radio" name="identidad" value="TR-0142" checked="" style="width: 20px; height: 20px; margin: 1px 0 0; flex: none; accent-color: #12233A">
+        <span style="display: block; flex: 1">
+          <span style="display: flex; justify-content: space-between; gap: 8px; font-size: 15px; font-weight: 700; color: #12233A"><span>Ana Torres</span><span style="font-size: 12px; color: #4A5568; font-weight: 600">TR-0142</span></span>
+          <span style="display: block; font-size: 13px; color: #4A5568; margin-top: 2px">Especialidad: Obras civiles · Rango: Oficial</span>
+          <span style="display: block; font-size: 12px; font-weight: 600; color: #0F6B63; margin-top: 4px">WhatsApp +51 9•• ••• 218 · verificado</span>
+        </span>
+      </label>
+      <label style="display: flex; align-items: flex-start; gap: 12px; box-sizing: border-box; padding: 12px 14px; cursor: pointer; background: #FFFFFF; border-top: 1px solid #E1E6EE; ">
+        <input type="radio" name="identidad" value="TR-0187" style="width: 20px; height: 20px; margin: 1px 0 0; flex: none; accent-color: #12233A">
+        <span style="display: block; flex: 1">
+          <span style="display: flex; justify-content: space-between; gap: 8px; font-size: 15px; font-weight: 700; color: #12233A"><span>Luis Torres</span><span style="font-size: 12px; color: #4A5568; font-weight: 600">TR-0187</span></span>
+          <span style="display: block; font-size: 13px; color: #4A5568; margin-top: 2px">Especialidad: Drywall · Rango: Ayudante</span>
+          <span style="display: block; font-size: 12px; font-weight: 600; color: #A32020; margin-top: 4px">Sin WhatsApp verificado: no se enviará comprobante</span>
+        </span>
+      </label>
+  </div>
+
+  <button type="button" style="display: block; width: 100%; height: 46px; margin-top: 12px; border: 1px solid #E1E6EE; border-radius: 12px; background: #FFFFFF; color: #12233A; font-family: inherit; font-weight: 600; font-size: 14px; cursor: pointer">No está registrado → Registro provisional</button>
+
+  <button type="button" style="position: absolute; left: 20px; right: 20px; bottom: 28px; height: 52px; border: 0; border-radius: 14px; background: #FFD050; color: #12233A; font-family: inherit; font-weight: 700; font-size: 15px; cursor: pointer">Confirmar identificación</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
