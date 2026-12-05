@@ -200,7 +200,18 @@ fun CampoConEtiqueta(
             isError = error != null,
             singleLine = true,
             readOnly = nota != null,
-            trailingIcon = nota?.let { n -> { Text(n, style = MaterialTheme.typography.labelSmall, color = TextoSecundario, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) } },
+            trailingIcon = nota?.let { n ->
+                {
+                    Text(
+                        text = n,
+                        modifier = Modifier.padding(end = 12.dp),
+                        maxLines = 1,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = TextoSecundario,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                    )
+                }
+            },
             shape = RoundedCornerShape(RadioMedio),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedContainerColor = fondoCampo,
