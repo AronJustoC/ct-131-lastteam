@@ -98,7 +98,7 @@ class FlujoAsistenciaViewModelsTest {
         val asistencias = FakeAsistencias()
         val epp = FakeEpp()
 
-        val ident = IdentificacionViewModel(trabajadores)
+        val ident = IdentificacionViewModel(trabajadores, ReconocedorRostroFalso())
         ident.buscar("TR-PRU")
         val lista = (ident.resultados.first { it is UiEstado.Success && it.datos.isNotEmpty() } as UiEstado.Success).datos
         assertEquals(listOf(prueba), lista)
