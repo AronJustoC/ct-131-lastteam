@@ -95,6 +95,8 @@ flowchart LR
 | Dictado por voz (excepciones) | Usa el `SpeechRecognizer` de Android del dispositivo; el texto siempre se revisa antes de interpretar |
 | Servicio local whisper | Solo aparece en `docs/plan-final.md` como plan. **No está integrado en el código** |
 
+| Modelo de rostro (embedding) | MobileFaceNet TFLite (`app/src/main/assets/mobilefacenet.tflite`, 5 MB, entrada 112x112 RGB, salida 128 floats). Pesos de [sirius-ai/MobileFaceNet_TF](https://github.com/sirius-ai/MobileFaceNet_TF) (`MobileFaceNet_9925_9680.pb`) convertidos a TFLite. Detección con ML Kit Face Detection; coincidencia por similitud coseno. Todo en el dispositivo (`ReconocedorRostroMl.kt`) |
+
 El supervisor confirma, corrige o anula cada registro.
 
 ## 4. Arquitectura
@@ -137,6 +139,9 @@ flowchart LR
 | KSP | 2.3.12 | Apache-2.0 |
 | Kotlin / Coroutines | 2.2.10 / 1.11.0 | Apache-2.0 |
 | Android Gradle Plugin | 9.4.1 | Apache-2.0 |
+| ML Kit Face Detection | 16.1.7 | Términos de ML Kit (SDK de Google; detección en el dispositivo) |
+| TensorFlow Lite | 2.16.1 | Apache-2.0 |
+| MobileFaceNet (sirius-ai/MobileFaceNet_TF) | MobileFaceNet_9925_9680 | Apache-2.0 (`app/src/main/assets/licencias/`) |
 | JUnit 4 | 4.13.2 | EPL-1.0 |
 
 Sin claves, tokens ni datos personales. Datos de prueba ficticios.
