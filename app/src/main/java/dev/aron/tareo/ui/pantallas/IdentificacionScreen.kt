@@ -63,7 +63,7 @@ fun IdentificacionScreen(
             })
         },
     ) {
-        CampoConEtiqueta("Buscar en personal registrado (nombre o código)", consulta, vm::buscar, null)
+        CampoConEtiqueta("Buscar en personal registrado", consulta, vm::buscar, null)
         if (consulta.isNotBlank()) {
             ContenidoEstado(resultados) { lista ->
                 if (lista.isEmpty()) Text("Sin resultados", color = Blanco)
