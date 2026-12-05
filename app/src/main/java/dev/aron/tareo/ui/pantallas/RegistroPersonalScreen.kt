@@ -1,5 +1,29 @@
 package dev.aron.tareo.ui.pantallas
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+import dev.aron.tareo.camara.CamaraEvidencia
+import dev.aron.tareo.domain.Rostro
+import dev.aron.tareo.domain.TipoRostro
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.IOException
+import java.time.LocalDateTime
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -51,6 +75,15 @@ fun RegistroPersonalScreen(vm: TareoViewModel, onVolver: () -> Unit, onGuardado:
     var correo by rememberSaveable { mutableStateOf("") }
     var intento by rememberSaveable { mutableStateOf(false) }
     var errorGuardado by rememberSaveable { mutableStateOf<String?>(null) }
+    // Las fotos viven aquí hasta que el trabajador tenga id (al confirmar el registro).
+    var fotos by remember { mutableStateOf<Map<TipoRostro, Bitmap>>(emptyMap()) }
+    var capturando by remember { mutableStateOf<TipoRostro?>(null) }
+    val contexto = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var permisoCamara by remember {
+        mutableStateOf(ContextCompat.checkSelfPermission(contexto, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
+    }
+    val pedirPermiso = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { permisoCamara = it }
 
     val whatsappEfectivo = if (mismoWhatsapp) celular else whatsapp
     val eApellidos = Validadores.textoRequerido(apellidos).takeIf { intento }
@@ -88,7 +121,18 @@ fun RegistroPersonalScreen(vm: TareoViewModel, onVolver: () -> Unit, onGuardado:
                             estado = EstadoRegistro.PROVISIONAL,
                         ),
                     ) { id, error ->
-                        if (id != null) onGuardado(id) else errorGuardado = error
+                        if (id == null) { errorGuardado = error; return@registrarTrabajador }
+                        scope.launch {
+                            try {
+                                val rostros = withContext(Dispatchers.IO) { guardarFotos(contexto.filesDir, id, fotos) }
+                                vm.guardarRostros(rostros)
+                                onGuardado(id)
+                            } catch (c: CancellationException) {
+                                throw c
+                            } catch (_: IOException) {
+                                errorGuardado = "Trabajador registrado, pero no se pudieron guardar las fotos"
+                            }
+                        }
                     }
                 }
             })
@@ -125,19 +169,48 @@ fun RegistroPersonalScreen(vm: TareoViewModel, onVolver: () -> Unit, onGuardado:
         Column {
             Text("Fotos de referencia", style = MaterialTheme.typography.labelSmall, color = Blanco, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(4.dp))
-            // Solo visual: sin captura todavía.
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("Frontal", "Perfil izquierdo", "Perfil derecho").forEach {
+                TipoRostro.entries.forEach { t ->
+                    val foto = fotos[t]
                     Box(
-                        Modifier.weight(1f).height(96.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFFDCE3EC)).padding(8.dp, 10.dp),
+                        Modifier.weight(1f).height(96.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFFDCE3EC))
+                            .clickable { capturando = t },
                         contentAlignment = Alignment.BottomStart,
-                    ) { Text(it, style = MaterialTheme.typography.labelSmall, color = Color(0xFF3A4658), fontWeight = FontWeight.Bold) }
+                    ) {
+                        foto?.let { Image(it.asImageBitmap(), t.etiqueta, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+                        Text(
+                            t.etiqueta + if (foto != null) " ✓" else "", Modifier.padding(8.dp, 10.dp),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (foto != null) Color.White else Color(0xFF3A4658), fontWeight = FontWeight.Bold,
+                        )
+                    }
                 }
+            }
+            capturando?.let { t ->
+                Spacer(Modifier.height(8.dp))
+                Text("Capturando: ${t.etiqueta}", color = Blanco, fontWeight = FontWeight.SemiBold)
+                if (permisoCamara) {
+                    CamaraEvidencia(LocalDateTime::now) { foto -> fotos = fotos + (t to foto.imagen); capturando = null }
+                } else {
+                    BotonPrimario("Permitir cámara", onClick = { pedirPermiso.launch(Manifest.permission.CAMERA) })
+                }
+                Text("Cancelar", color = Blanco, modifier = Modifier.clickable { capturando = null }.padding(8.dp))
             }
         }
         errorGuardado?.let {
             Text(it, color = Error, style = MaterialTheme.typography.bodySmall)
             Spacer(Modifier.height(4.dp))
         }
+    }
+}
+
+/** Guarda cada foto en filesDir/rostros/<trabajadorId>/<tipo>.jpg y devuelve las filas a persistir. */
+private fun guardarFotos(base: File, trabajadorId: Long, fotos: Map<TipoRostro, Bitmap>): List<Rostro> {
+    val dir = File(base, "rostros/$trabajadorId")
+    if (fotos.isNotEmpty() && !dir.isDirectory && !dir.mkdirs()) throw IOException("No se pudo crear el directorio de rostros")
+    return fotos.map { (tipo, bmp) ->
+        val archivo = File(dir, "${tipo.name.lowercase()}.jpg")
+        archivo.outputStream().use { if (!bmp.compress(Bitmap.CompressFormat.JPEG, 90, it)) throw IOException("No se pudo guardar la foto") }
+        Rostro(trabajadorId = trabajadorId, tipo = tipo, ruta = archivo.absolutePath)
     }
 }

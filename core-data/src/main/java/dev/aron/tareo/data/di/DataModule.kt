@@ -12,6 +12,9 @@ import dev.aron.tareo.data.DisconformidadRepository
 import dev.aron.tareo.data.ExcepcionRepository
 import dev.aron.tareo.data.MIGRATION_2_3
 import dev.aron.tareo.data.MIGRATION_3_4
+import dev.aron.tareo.data.MIGRATION_4_5
+import dev.aron.tareo.data.RoomRostroRepositorio
+import dev.aron.tareo.domain.RostroRepositorio
 import dev.aron.tareo.data.RoomAsistenciaRepositorio
 import dev.aron.tareo.data.RoomEppRepositorio
 import dev.aron.tareo.data.RoomTrabajadorRepositorio
@@ -29,7 +32,7 @@ object DataModule {
     @Provides @Singleton
     fun database(@ApplicationContext context: Context): TareoDatabase =
         Room.databaseBuilder(context, TareoDatabase::class.java, "tareo.db")
-            .addMigrations(MIGRATION_2_3, MIGRATION_3_4)
+            .addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
             .build()
 
     @Provides @Singleton
@@ -55,4 +58,7 @@ object DataModule {
 
     @Provides @Singleton
     fun eppRepositorio(db: TareoDatabase): EppRepositorio = RoomEppRepositorio(db.eppDao())
+
+    @Provides @Singleton
+    fun rostroRepositorio(db: TareoDatabase): RostroRepositorio = RoomRostroRepositorio(db.rostroDao())
 }

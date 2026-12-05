@@ -7,6 +7,9 @@ import dev.aron.tareo.domain.EppRepositorio
 import dev.aron.tareo.domain.EstadoEpp
 import dev.aron.tareo.domain.Jornada
 import dev.aron.tareo.domain.ResultadoRegistro
+import dev.aron.tareo.domain.Rostro
+import dev.aron.tareo.domain.RostroRepositorio
+import dev.aron.tareo.domain.TipoRostro
 import dev.aron.tareo.domain.Trabajador
 import dev.aron.tareo.domain.TrabajadorRepositorio
 import dev.aron.tareo.domain.VerificacionEpp
@@ -58,4 +61,25 @@ class RoomEppRepositorio(
             VerificacionEpp(it.asistenciaId, ElementoEpp.valueOf(it.elemento), EstadoEpp.valueOf(it.estado), it.nota)
         }
     }
+}
+
+class RoomRostroRepositorio(
+    private val dao: RostroDao,
+    private val io: CoroutineDispatcher = Dispatchers.IO,
+) : RostroRepositorio {
+    override suspend fun guardar(rostro: Rostro) = withContext(io) {
+        dao.upsert(RostroEntity(rostro.id, rostro.trabajadorId, rostro.tipo.name, rostro.ruta, rostro.embedding?.let(::aBytes)))
+    }
+
+    override suspend fun porTrabajador(trabajadorId: Long): List<Rostro> = withContext(io) {
+        dao.porTrabajador(trabajadorId).map {
+            Rostro(it.id, it.trabajadorId, TipoRostro.valueOf(it.tipo), it.ruta, it.embedding?.let(::aFloats))
+        }
+    }
+
+    private fun aBytes(v: FloatArray): ByteArray =
+        java.nio.ByteBuffer.allocate(v.size * 4).apply { asFloatBuffer().put(v) }.array()
+
+    private fun aFloats(b: ByteArray): FloatArray =
+        FloatArray(b.size / 4).also { java.nio.ByteBuffer.wrap(b).asFloatBuffer().get(it) }
 }

@@ -101,3 +101,15 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
         db.execSQL("CREATE INDEX index_historial_alertas_alertaId ON historial_alertas(alertaId)")
     }
 }
+
+/** v4 -> v5: tabla rostros (fotos de referencia + embedding opcional). */
+val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `rostros` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `trabajadorId` INTEGER NOT NULL, " +
+                "`tipo` TEXT NOT NULL, `ruta` TEXT NOT NULL, `embedding` BLOB, " +
+                "FOREIGN KEY(`trabajadorId`) REFERENCES `trabajadores`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        )
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_rostros_trabajadorId_tipo` ON `rostros` (`trabajadorId`, `tipo`)")
+    }
+}
