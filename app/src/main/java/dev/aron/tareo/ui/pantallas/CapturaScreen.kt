@@ -1,5 +1,10 @@
 package dev.aron.tareo.ui.pantallas
 
+import dev.aron.tareo.ui.theme.RadioCampo
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -103,7 +108,7 @@ fun CapturaScreen(
         ContenidoEstado(estado) { d ->
             Text(
                 "${d.trabajador.apellidos}, ${d.trabajador.nombres} · ${d.trabajador.codigo}",
-                color = Blanco, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+                color = NavyPrimary, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
             )
             // El único error de validación de Obra es el de texto requerido: obra vacía.
             val errorObra = d.error?.takeIf { d.obra.isBlank() }
@@ -125,7 +130,7 @@ fun CapturaScreen(
                     BotonSecundario("Cancelar cámara", onClick = { mostrarCamara = false })
                 } else {
                     Box(
-                        Modifier.fillMaxWidth().height(300.dp).clip(RoundedCornerShape(16.dp)).background(Borde),
+                        Modifier.fillMaxWidth().height(300.dp).clip(RoundedCornerShape(RadioCampo)).background(Borde),
                         contentAlignment = Alignment.Center,
                     ) {
                         val foto = d.foto
@@ -155,10 +160,10 @@ fun CapturaScreen(
             if (errorPermiso) Text("Concede permiso de cámara para tomar la evidencia.", color = Error)
             d.error?.takeIf { errorObra == null }?.let { Text(it, color = Error) }
             TarjetaInfo {
-                FilaDato("Hora programada", d.programada.format(HORA))
-                FilaDato("Hora real de captura", if (d.fotoLista) d.real.format(HORA) else "—")
-                FilaDato("Hora computable", if (d.fotoLista) d.computable.format(HORA) else "—")
-                if (d.fotoLista && d.tardanzaMin > 0) FilaDato("Tardanza", "${d.tardanzaMin} min")
+                FilaHora("Hora programada", d.programada.format(HORA))
+                FilaHora("Hora real de captura", if (d.fotoLista) d.real.format(HORA) else "—")
+                FilaHora("Hora computable", if (d.fotoLista) d.computable.format(HORA) else "—")
+                if (d.fotoLista && d.tardanzaMin > 0) FilaHora("Tardanza", "${d.tardanzaMin} min")
             }
             Text("La hora original no se modifica.", style = MaterialTheme.typography.bodySmall, color = TextoSecundario)
             TarjetaInfo {
@@ -197,4 +202,16 @@ private fun enviarCorreo(ctx: Context, comprobante: Comprobante) {
         putExtra(Intent.EXTRA_TEXT, comprobante.texto)
     }
     ctx.startActivity(envio)
+}
+
+/** Como FilaDato, con cifras tabulares para que las horas se lean alineadas. */
+@Composable
+private fun FilaHora(etiqueta: String, valor: String) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(etiqueta, color = TextoSecundario, style = MaterialTheme.typography.bodyMedium)
+        Text(
+            valor, color = NavyPrimary, style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
+            fontWeight = FontWeight.SemiBold,
+        )
+    }
 }

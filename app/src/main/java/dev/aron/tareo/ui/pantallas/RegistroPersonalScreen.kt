@@ -1,5 +1,8 @@
 package dev.aron.tareo.ui.pantallas
 
+import dev.aron.tareo.ui.theme.RadioCampo
+import dev.aron.tareo.ui.theme.Borde
+
 import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
@@ -153,10 +156,10 @@ fun RegistroPersonalScreen(vm: TareoViewModel, onVolver: () -> Unit, onGuardado:
         Row(verticalAlignment = Alignment.CenterVertically) {
             Checkbox(
                 checked = mismoWhatsapp, onCheckedChange = { mismoWhatsapp = it },
-                colors = CheckboxDefaults.colors(checkedColor = Amarillo, checkmarkColor = NavyPrimary, uncheckedColor = Blanco),
+                colors = CheckboxDefaults.colors(checkedColor = NavyPrimary, checkmarkColor = Blanco, uncheckedColor = NavyPrimary),
             )
             Spacer(Modifier.width(4.dp))
-            Text("Mi número de WhatsApp es el mismo que mi número de celular", color = Blanco, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+            Text("Mi número de WhatsApp es el mismo que mi número de celular", color = NavyPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
         }
         CampoConEtiqueta(
             "Celular para WhatsApp",
@@ -167,13 +170,13 @@ fun RegistroPersonalScreen(vm: TareoViewModel, onVolver: () -> Unit, onGuardado:
         )
         CampoConEtiqueta("Correo electrónico", correo, { correo = it }, eCorreo)
         Column {
-            Text("Fotos de referencia", style = MaterialTheme.typography.labelSmall, color = Blanco, fontWeight = FontWeight.Bold)
+            Text("Fotos de referencia", style = MaterialTheme.typography.labelSmall, color = TextoSecundario, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(4.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TipoRostro.entries.forEach { t ->
                     val foto = fotos[t]
                     Box(
-                        Modifier.weight(1f).height(96.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFFDCE3EC))
+                        Modifier.weight(1f).height(96.dp).clip(RoundedCornerShape(RadioCampo)).background(Borde)
                             .clickable { capturando = t },
                         contentAlignment = Alignment.BottomStart,
                     ) {
@@ -181,20 +184,20 @@ fun RegistroPersonalScreen(vm: TareoViewModel, onVolver: () -> Unit, onGuardado:
                         Text(
                             t.etiqueta + if (foto != null) " ✓" else "", Modifier.padding(8.dp, 10.dp),
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (foto != null) Color.White else Color(0xFF3A4658), fontWeight = FontWeight.Bold,
+                            color = if (foto != null) Color.White else TextoSecundario, fontWeight = FontWeight.Bold,
                         )
                     }
                 }
             }
             capturando?.let { t ->
                 Spacer(Modifier.height(8.dp))
-                Text("Capturando: ${t.etiqueta}", color = Blanco, fontWeight = FontWeight.SemiBold)
+                Text("Capturando: ", color = NavyPrimary, fontWeight = FontWeight.SemiBold)
                 if (permisoCamara) {
                     CamaraEvidencia(LocalDateTime::now) { foto -> fotos = fotos + (t to foto.imagen); capturando = null }
                 } else {
                     BotonPrimario("Permitir cámara", onClick = { pedirPermiso.launch(Manifest.permission.CAMERA) })
                 }
-                Text("Cancelar", color = Blanco, modifier = Modifier.clickable { capturando = null }.padding(8.dp))
+                Text("Cancelar", color = NavyPrimary, fontWeight = FontWeight.Bold, modifier = Modifier.clickable { capturando = null }.padding(8.dp))
             }
         }
         errorGuardado?.let {
