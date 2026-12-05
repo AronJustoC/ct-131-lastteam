@@ -8,6 +8,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import dev.aron.tareo.data.AttendanceRepository
+import dev.aron.tareo.data.MIGRATION_2_3
 import dev.aron.tareo.data.RoomWorkerRepository
 import dev.aron.tareo.data.TareoDatabase
 import dev.aron.tareo.data.WorkerRepository

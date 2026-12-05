@@ -34,10 +34,10 @@ data class WorkerEntity(
             entity = WorkerEntity::class,
             parentColumns = ["id"],
             childColumns = ["trabajadorId"],
-            onDelete = ForeignKey.CASCADE,
+            onDelete = ForeignKey.RESTRICT,
         ),
     ],
-    indices = [Index("trabajadorId")],
+    indices = [Index("fechaIngreso"), Index(value = ["trabajadorId", "salidaReal"])],
 )
 data class AttendanceEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -49,4 +49,54 @@ data class AttendanceEntity(
     val evidenciaIngreso: String?,
     val evidenciaSalida: String?,
     @ColumnInfo(defaultValue = "Diurna") val jornadaNombre: String = "Diurna",
+    /** Hora programada (referencia); la hora real nunca se modifica. */
+    val ingresoProgramado: LocalDateTime? = null,
+    val salidaProgramada: LocalDateTime? = null,
+    /** CONFIRMADO | PROVISIONAL | OBSERVADO. */
+    @ColumnInfo(defaultValue = "CONFIRMADO") val estado: String = "CONFIRMADO",
+)
+
+/** Verificación de EPP de un movimiento: CASCO | MANGA_LARGA | CALZADO. */
+@Entity(
+    tableName = "incidencias_epp",
+    foreignKeys = [
+        ForeignKey(
+            entity = AttendanceEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["asistenciaId"],
+            onDelete = ForeignKey.RESTRICT,
+        ),
+    ],
+    indices = [Index("asistenciaId")],
+)
+data class EppIncidentEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val asistenciaId: Long,
+    val elemento: String,
+    /** DETECTADO | NO_DETECTADO | PENDIENTE_MANUAL | INCUMPLIMIENTO_CONFIRMADO. */
+    val estado: String,
+    val nota: String?,
+)
+
+/** Excepción dictada (refrigerio, retiro, horas extra). Ambigua = PENDIENTE, no se aplica sola. */
+@Entity(
+    tableName = "excepciones",
+    foreignKeys = [
+        ForeignKey(
+            entity = WorkerEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["trabajadorId"],
+            onDelete = ForeignKey.RESTRICT,
+        ),
+    ],
+    indices = [Index(value = ["trabajadorId", "fecha"])],
+)
+data class ExceptionEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val trabajadorId: Long,
+    val fecha: LocalDate,
+    val textoOriginal: String,
+    val interpretacion: String?,
+    /** PENDIENTE | APLICADA | DESCARTADA. */
+    @ColumnInfo(defaultValue = "PENDIENTE") val estado: String = "PENDIENTE",
 )
