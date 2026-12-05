@@ -70,12 +70,14 @@ fun InformacionLaboralScreen(vm: TareoViewModel, trabajadorId: Long, onVolver: (
                 color = Superficie.copy(alpha = 0.92f),
                 border = BorderStroke(1.dp, Borde),
             ) {
-                Text(
-                    "${it.nombres} ${it.apellidos}",
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = NavyPrimary,
-                )
+                Row(
+                    Modifier.heightIn(min = 48.dp).padding(horizontal = 14.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("${it.nombres} ${it.apellidos}", modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, color = NavyPrimary, fontWeight = FontWeight.Bold)
+                    Text("${it.tipoDocumento.name} · ·····${it.numeroDocumento.takeLast(3)}", style = MaterialTheme.typography.labelMedium, color = TextoSecundario, fontWeight = FontWeight.SemiBold)
+                }
             }
         }
         Column {

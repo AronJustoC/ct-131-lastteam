@@ -16,6 +16,7 @@ import dev.aron.tareo.ui.ConfiguracionJornadaViewModel
 import dev.aron.tareo.ui.componentes.BotonPrimario
 import dev.aron.tareo.ui.componentes.CampoConEtiqueta
 import dev.aron.tareo.ui.componentes.TarjetaInfo
+import dev.aron.tareo.ui.theme.Blanco
 import dev.aron.tareo.ui.theme.Error
 import dev.aron.tareo.ui.theme.NavyPrimary
 import dev.aron.tareo.ui.theme.VerdeAzulado
@@ -37,7 +38,7 @@ fun ConfiguracionJornadaScreen(
         cta = { BotonPrimario(if (guardado) "Configuración guardada" else "Guardar configuración", habilitado = r.valido, onClick = { vm.guardar() }) },
     ) {
         TarjetaInfo {
-            Text("JORNADA DIURNA · LUN–VIE", style = MaterialTheme.typography.labelMedium, color = VerdeAzulado, fontWeight = FontWeight.Bold)
+            Text("JORNADA DIURNA · LUN–SÁB", style = MaterialTheme.typography.labelMedium, color = VerdeAzulado, fontWeight = FontWeight.Bold)
             Par("Inicio (HH:mm)", c.inicio, { vm.editar(c.copy(inicio = it)) }, "Fin (HH:mm)", c.fin, { vm.editar(c.copy(fin = it)) })
             Par("Refrigerio desde", c.refrigerioInicio, { vm.editar(c.copy(refrigerioInicio = it)) }, "Refrigerio hasta", c.refrigerioFin, { vm.editar(c.copy(refrigerioFin = it)) })
             Text("SÁBADO", style = MaterialTheme.typography.labelMedium, color = VerdeAzulado, fontWeight = FontWeight.Bold)
@@ -45,10 +46,19 @@ fun ConfiguracionJornadaScreen(
             CampoConEtiqueta("Tolerancia (minutos)", c.toleranciaMin, { vm.editar(c.copy(toleranciaMin = it)) }, null)
         }
         TarjetaInfo {
+            Text("JORNADA NOCTURNA · 6 DÍAS", style = MaterialTheme.typography.labelMedium, color = VerdeAzulado, fontWeight = FontWeight.Bold)
+            FilaDato("Modalidad A", "22:00–06:00")
+            FilaDato("Modalidad B", "23:00–07:00")
+            FilaDato("Refrigerio", "Sin refrigerio")
+            FilaDato("Jornada", "8 h × 6 días")
+            FilaDato("Total semanal", "48.0 h")
+        }
+        TarjetaInfo {
             val total = if (r.minutosSemanales > 0) String.format(Locale.US, "%.1f h", r.horasSemanales) else "—"
             Text("Total semanal: $total de 48.0 h", style = MaterialTheme.typography.titleMedium, color = NavyPrimary, fontWeight = FontWeight.Bold)
             r.mensaje?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Error, modifier = Modifier.padding(top = 4.dp)) }
         }
+        Text("Todo configurable por obra.", style = MaterialTheme.typography.bodySmall, color = Blanco)
     }
 }
 
