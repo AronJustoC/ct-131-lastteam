@@ -26,8 +26,8 @@ import dev.aron.tareo.ui.EppViewModel
 import dev.aron.tareo.ui.UiEstado
 import dev.aron.tareo.ui.componentes.BotonPrimario
 import dev.aron.tareo.ui.componentes.TarjetaInfo
-import dev.aron.tareo.ui.theme.Blanco
 import dev.aron.tareo.ui.theme.NavyPrimary
+import dev.aron.tareo.ui.theme.TextoSecundario
 
 /** Color por token + ícono de texto: el estado nunca depende solo del color. */
 private fun EstadoEpp.color() = when (this) {
@@ -81,8 +81,8 @@ fun EppScreen(onVolver: () -> Unit, onGuardado: () -> Unit, vm: EppViewModel = h
                     }
                 }
             }
-            d.error?.let { Text(it, color = Blanco, fontWeight = FontWeight.Bold) }
-            Text("No detectado no equivale a incumplimiento. No modifica la hora de asistencia.", color = Blanco, style = MaterialTheme.typography.bodySmall)
+            d.error?.let { Text(it, color = Error, fontWeight = FontWeight.Bold) }
+            Text("No detectado no equivale a incumplimiento. No modifica la hora de asistencia.", color = TextoSecundario, style = MaterialTheme.typography.bodySmall)
         }
     }
 }
