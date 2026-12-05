@@ -43,7 +43,8 @@ fun TareoNavHost() {
     val volver: () -> Unit = { nav.popBackStack() }
 
     val ruta = nav.currentBackStackEntryAsState().value?.destination?.route
-    val barra = ruta != null && !ruta.startsWith("informacionLaboral")
+    // Solo en secciones raíz: los pasos de flujo ya tienen su CTA fijo abajo y no deben apilarse con la barra.
+    val barra = ruta == "inicio" || ruta == "registroPersonal" || ruta == "cierre"
     val ctx = LocalContext.current
     // Reducción de movimiento: si el usuario puso la escala de animaciones en 0, sin transición.
     val animar = Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f

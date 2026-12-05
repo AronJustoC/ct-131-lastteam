@@ -31,7 +31,7 @@ private class Destino(val ruta: String, val prefijo: String, val etiqueta: Strin
 private val destinos = listOf(
     Destino("inicio", "inicio", "Inicio", Icons.Outlined.Home, Icons.Filled.Home),
     Destino("registroPersonal", "registroPersonal", "Personal", Icons.Outlined.Person, Icons.Filled.Person),
-    Destino("capturar/INGRESO", "capturar", "Asistencia", Icons.Outlined.CheckCircle, Icons.Filled.CheckCircle),
+    Destino("identificacion/INGRESO", "identificacion", "Asistencia", Icons.Outlined.CheckCircle, Icons.Filled.CheckCircle),
     Destino("cierre", "cierre", "Cierre", Icons.Outlined.Lock, Icons.Filled.Lock),
 )
 
