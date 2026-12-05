@@ -61,7 +61,7 @@ fun InicioScreen(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val n = trabajadores.size
             EstadoChip(if (n == 1) "1 trabajador" else "$n trabajadores", VerdeAzulado)
-            if (provisionales > 0) EstadoChip("$provisionales provisionales", Provisional)
+            if (provisionales > 0) EstadoChip(if (provisionales == 1) "1 provisional" else "$provisionales provisionales", Provisional)
             if (abiertas > 0) EstadoChip("$abiertas en obra", Observado)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
