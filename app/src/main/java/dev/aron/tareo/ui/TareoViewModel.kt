@@ -30,7 +30,7 @@ data class FilaCierre(val trabajador: Trabajador, val asistencia: Asistencia)
 class TareoViewModel @Inject constructor(
     private val repoTrabajadores: WorkerRepository,
     private val repoAsistencias: AttendanceRepository,
-    private val repoRostros: dev.aron.tareo.domain.RostroRepositorio,
+    private val servicioRostros: dev.aron.tareo.rostro.ServicioRostros,
 ) : ViewModel() {
 
     val hoy: LocalDate = if (BuildConfig.DEMO_MODE) LocalDate.of(2026, 12, 5) else LocalDate.now()
@@ -76,7 +76,7 @@ class TareoViewModel @Inject constructor(
     }
 
     fun guardarRostros(rostros: List<dev.aron.tareo.domain.Rostro>) {
-        viewModelScope.launch { rostros.forEach { repoRostros.guardar(it) } }
+        viewModelScope.launch { servicioRostros.enrolar(rostros) }
     }
 
     fun confirmarInformacionLaboral(id: Long, especialidad: String, rango: Rango, onListo: () -> Unit) {

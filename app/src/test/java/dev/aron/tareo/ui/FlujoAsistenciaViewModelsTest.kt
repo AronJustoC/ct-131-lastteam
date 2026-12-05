@@ -98,7 +98,7 @@ class FlujoAsistenciaViewModelsTest {
         val asistencias = FakeAsistencias()
         val epp = FakeEpp()
 
-        val ident = IdentificacionViewModel(trabajadores, ReconocedorRostroFalso())
+        val ident = IdentificacionViewModel(trabajadores, object : ReconocedorRostro { override suspend fun sugerir(foto: android.graphics.Bitmap) = emptyList<Sugerencia>() })
         ident.buscar("TR-PRU")
         val lista = (ident.resultados.first { it is UiEstado.Success && it.datos.isNotEmpty() } as UiEstado.Success).datos
         assertEquals(listOf(prueba), lista)
