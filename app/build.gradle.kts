@@ -1,9 +1,18 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
     id("com.google.devtools.ksp")
     id("com.google.dagger.hilt.android")
 }
+
+val localProps = Properties().apply {
+    val f = rootProject.file("local.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+val syncApiUrl = (localProps.getProperty("SYNC_API_URL") ?: project.findProperty("SYNC_API_URL")?.toString() ?: "").trim()
+val syncApiKey = (localProps.getProperty("SYNC_API_KEY") ?: project.findProperty("SYNC_API_KEY")?.toString() ?: "").trim()
 
 android {
     namespace = "dev.aron.tareo"
@@ -16,6 +25,8 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "SYNC_API_URL", "\"${syncApiUrl.replace("\"", "\\\"")}\"")
+        buildConfigField("String", "SYNC_API_KEY", "\"${syncApiKey.replace("\"", "\\\"")}\"")
     }
 
     flavorDimensions += "modo"

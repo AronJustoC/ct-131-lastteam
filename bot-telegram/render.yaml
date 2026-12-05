@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: tareo-ia-bot-sync
+    runtime: python
+    rootDir: bot-telegram
+    buildCommand: pip install -r requirements.txt
+    startCommand: python iniciar_todo.py
+    healthCheckPath: /health
+    envVars:
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: TELEGRAM_CHAT_ID
+        sync: false
+      - key: SYNC_API_KEY
+        sync: false
