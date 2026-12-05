@@ -30,7 +30,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -47,6 +46,7 @@ import dev.aron.tareo.ui.componentes.BotonPrimario
 import dev.aron.tareo.ui.componentes.BotonSecundario
 import dev.aron.tareo.ui.componentes.CampoConEtiqueta
 import dev.aron.tareo.ui.componentes.TarjetaInfo
+import dev.aron.tareo.ui.theme.Blanco
 import dev.aron.tareo.ui.theme.Borde
 import dev.aron.tareo.ui.theme.NavyPrimary
 import dev.aron.tareo.ui.theme.TextoSecundario
@@ -103,7 +103,7 @@ fun CapturaScreen(
         ContenidoEstado(estado) { d ->
             Text(
                 "${d.trabajador.apellidos}, ${d.trabajador.nombres} · ${d.trabajador.codigo}",
-                color = Color.White, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+                color = Blanco, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
             )
             CampoConEtiqueta(
                 "Obra", d.obra, vm::cambiarObra, null,

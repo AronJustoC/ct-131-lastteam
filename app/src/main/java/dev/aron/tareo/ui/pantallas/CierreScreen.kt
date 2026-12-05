@@ -28,6 +28,7 @@ import dev.aron.tareo.ui.TareoViewModel
 import dev.aron.tareo.ui.componentes.BotonPrimario
 import dev.aron.tareo.ui.componentes.EstadoChip
 import dev.aron.tareo.ui.componentes.TarjetaInfo
+import dev.aron.tareo.ui.theme.Blanco
 import dev.aron.tareo.ui.theme.NavyPrimary
 import dev.aron.tareo.ui.theme.Provisional
 import dev.aron.tareo.ui.theme.TextoSecundario
@@ -56,7 +57,7 @@ fun CierreScreen(vm: TareoViewModel, onReportar: (Long) -> Unit, onVolver: () ->
             }
         },
     ) {
-        if (filas.isEmpty()) Text("Aún no hay asistencias hoy", color = androidx.compose.ui.graphics.Color.White)
+        if (filas.isEmpty()) Text("Aún no hay asistencias hoy", color = Blanco)
         TarjetaInfo {
             filas.forEachIndexed { i, f ->
                 if (i > 0) HorizontalDivider(Modifier.padding(vertical = 8.dp))

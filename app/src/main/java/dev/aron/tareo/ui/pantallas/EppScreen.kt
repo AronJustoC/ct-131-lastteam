@@ -6,7 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import dev.aron.tareo.domain.ElementoEpp
@@ -15,6 +14,7 @@ import dev.aron.tareo.ui.EppViewModel
 import dev.aron.tareo.ui.UiEstado
 import dev.aron.tareo.ui.componentes.BotonPrimario
 import dev.aron.tareo.ui.componentes.TarjetaInfo
+import dev.aron.tareo.ui.theme.Blanco
 import dev.aron.tareo.ui.theme.NavyPrimary
 
 private fun ElementoEpp.etiqueta() = when (this) {
@@ -46,8 +46,8 @@ fun EppScreen(onVolver: () -> Unit, onGuardado: () -> Unit, vm: EppViewModel = h
                     }
                 }
             }
-            d.error?.let { Text(it, color = Color.White, fontWeight = FontWeight.Bold) }
-            Text("No detectado no equivale a incumplimiento. No modifica la hora de asistencia.", color = Color.White, style = MaterialTheme.typography.bodySmall)
+            d.error?.let { Text(it, color = Blanco, fontWeight = FontWeight.Bold) }
+            Text("No detectado no equivale a incumplimiento. No modifica la hora de asistencia.", color = Blanco, style = MaterialTheme.typography.bodySmall)
         }
     }
 }

@@ -16,7 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -27,6 +26,7 @@ import dev.aron.tareo.ui.UiEstado
 import dev.aron.tareo.ui.componentes.BotonPrimario
 import dev.aron.tareo.ui.componentes.CampoConEtiqueta
 import dev.aron.tareo.ui.theme.Amarillo
+import dev.aron.tareo.ui.theme.Blanco
 import dev.aron.tareo.ui.theme.Borde
 import dev.aron.tareo.ui.theme.NavyPrimary
 import dev.aron.tareo.ui.theme.RadioTarjeta
@@ -66,7 +66,7 @@ fun IdentificacionScreen(
         CampoConEtiqueta("Buscar en personal registrado (nombre o código)", consulta, vm::buscar, null)
         if (consulta.isNotBlank()) {
             ContenidoEstado(resultados) { lista ->
-                if (lista.isEmpty()) Text("Sin resultados", color = Color.White)
+                if (lista.isEmpty()) Text("Sin resultados", color = Blanco)
                 lista.take(6).forEach { t -> FilaTrabajador(t, t.id == seleccionado?.id) { vm.seleccionar(t) } }
             }
         }

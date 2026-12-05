@@ -16,7 +16,6 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Icon
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
@@ -41,6 +40,7 @@ import dev.aron.tareo.ui.ConteoTrabajadoresViewModel
 import dev.aron.tareo.ui.TareoViewModel
 import dev.aron.tareo.ui.componentes.EstadoChip
 import dev.aron.tareo.ui.componentes.TarjetaInfo
+import dev.aron.tareo.ui.theme.Blanco
 import dev.aron.tareo.ui.theme.NavyPrimary
 import dev.aron.tareo.ui.theme.Observado
 import dev.aron.tareo.ui.theme.Provisional
@@ -88,7 +88,7 @@ private fun Accion(etiqueta: String, icono: ImageVector, descripcion: String, on
     TarjetaInfo(modifier = modifier.clip(RoundedCornerShape(RadioTarjeta)).clickable(onClick = onClick)) {
         Column(Modifier.fillMaxWidth().heightIn(min = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.size(64.dp).clip(CircleShape).background(VerdeAzulado), contentAlignment = Alignment.Center) {
-                Icon(icono, contentDescription = descripcion, tint = Color.White, modifier = Modifier.size(34.dp))
+                Icon(icono, contentDescription = descripcion, tint = Blanco, modifier = Modifier.size(34.dp))
             }
             Spacer(Modifier.height(10.dp))
             Text(etiqueta, style = MaterialTheme.typography.titleMedium, color = NavyPrimary, fontWeight = FontWeight.Bold)
