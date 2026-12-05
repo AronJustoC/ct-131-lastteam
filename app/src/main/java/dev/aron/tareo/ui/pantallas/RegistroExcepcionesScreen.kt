@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.compose.ui.text.font.FontWeight
 import dev.aron.tareo.ui.componentes.BotonPrimario
 import dev.aron.tareo.ui.componentes.BotonSecundario
 import dev.aron.tareo.ui.componentes.EstadoChip
@@ -144,8 +145,8 @@ fun RegistroExcepcionesScreen(
     }
 
     PantallaBase(
-        kicker = "Registro de excepciones",
-        titulo = "Novedades de la jornada",
+        kicker = "Dictado por voz",
+        titulo = "Registro de excepciones",
         onVolver = onVolver,
         cta = {
             BotonPrimario(
@@ -155,18 +156,17 @@ fun RegistroExcepcionesScreen(
             )
         },
     ) {
-        Text("Escribe o dicta el cambio. Revisa el texto original antes de interpretar.", color = TextoSecundario)
         OutlinedTextField(
             value = texto,
             onValueChange = { texto = it; aviso = null },
             modifier = Modifier.fillMaxWidth(),
             minLines = 4,
-            label = { Text("Excepción del turno") },
+            label = { Text("Texto dictado") },
             placeholder = { Text("Ej.: Luis tuvo solamente treinta minutos de refrigerio") },
             shape = RoundedCornerShape(12.dp),
         )
         BotonSecundario(
-            texto = if (dictando) "Escuchando…" else "Dictar excepción",
+            texto = if (dictando) "Escuchando…" else "Dictar",
             habilitado = !dictando,
             onClick = {
                 val permitido = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
@@ -181,7 +181,7 @@ fun RegistroExcepcionesScreen(
             )
         }
         if (interpretaciones.isNotEmpty()) {
-            Text("Revisa cada interpretación", color = NavyPrimary, style = MaterialTheme.typography.titleMedium)
+            Text("Interpretación por trabajador", color = TextoSecundario, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
             interpretaciones.forEach { item ->
                 TarjetaInfo {
                     Text(item.persona, color = NavyPrimary, style = MaterialTheme.typography.titleSmall)

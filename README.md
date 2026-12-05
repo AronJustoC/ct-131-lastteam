@@ -184,15 +184,21 @@ Equipo ConstruThon 2026. No se publican nombres ni datos personales.
 
 ## 7. Demo
 
-▶️ [Demo HTML interactiva (artifact)](https://claude.ai/artifact/PNWfj91rrtnkX2YPjWxNq2) · [copia local](docs/demo/index.html)
+▶️ [Diseño completo en Claude Design](https://claude.ai/artifact/MQGdWt9DiLSFT2zED7bXrD#page-dcb81aee8d83) · [Demo HTML](https://claude.ai/artifact/PNWfj91rrtnkX2YPjWxNq2) · [copia local](docs/demo/index.html)
 
-| | |
-|---|---|
-| ![Inicio](docs/img/01-inicio.png) | ![Personal](docs/img/02-personal.png) |
-| **Inicio**: accesos a Personal, Ingreso y Cierre | **Personal**: lista vacía de trabajadores |
-| ![Personal lleno](docs/img/03-personal-llenado.png) | ![Ingreso](docs/img/05-ingreso.png) |
-| **Personal**: trabajadores ficticios cargados | **Ingreso**: pantalla de identificación |
-| ![Búsqueda](docs/img/06-ingreso-busqueda.png) | ![Captura](docs/img/07-captura.png) |
-| **Búsqueda**: se filtra al trabajador | **Captura**: foto como evidencia |
-| ![Tras captura](docs/img/08-tras-captura.png) | |
-| **Tras captura**: ingreso registrado | |
+Pantallas del diseño (16, fuente: canvas de Claude Design):
+
+| | | | |
+|---|---|---|---|
+| ![Registro personal](docs/img/diseno/01-registro-personal.png) | ![Información laboral](docs/img/diseno/02-informacion-laboral.png) | ![Captura de ingreso](docs/img/diseno/03-captura-ingreso.png) | ![Identificación con sugerencia](docs/img/diseno/04-confirmar-identidad.png) |
+| **Registro personal** | **Información laboral** | **Captura de ingreso** | **Identificación con sugerencia** |
+| ![Registro provisional](docs/img/diseno/05-registro-provisional.png) | ![Verificación EPP](docs/img/diseno/06-verificacion-epp.png) | ![Captura de salida](docs/img/diseno/07-captura-salida.png) | ![Dictado de excepciones](docs/img/diseno/08-dictado-turno.png) |
+| **Registro provisional** | **Verificación EPP** | **Captura de salida** | **Dictado de excepciones** |
+| ![Cierre de jornada](docs/img/diseno/09-cierre-jornada.png) | ![Comprobante](docs/img/diseno/10-comprobante-whatsapp.png) | ![Reporte de disconformidad](docs/img/diseno/11-reporte-disconformidad.png) | ![Panel de alertas](docs/img/diseno/12-panel-alertas.png) |
+| **Cierre de jornada** | **Comprobante** | **Reporte de disconformidad** | **Panel de alertas** |
+| ![Configuración de jornada](docs/img/diseno/13-configuracion-jornada.png) | ![Consolidado semanal](docs/img/diseno/14-consolidado-semanal.png) | ![Resumen del turno](docs/img/diseno/15-resumen-turno.png) | ![Revisión de incidencia](docs/img/diseno/16-revision-incidencia.png) |
+| **Configuración de jornada** | **Consolidado semanal** | **Resumen del turno** | **Revisión de incidencia** |
+
+Logo de la marca:
+
+![Logo Tareo en obra](docs/img/diseno/17-logo.png)

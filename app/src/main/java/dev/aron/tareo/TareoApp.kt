@@ -35,7 +35,7 @@ class TareoApp : Application() {
      * siempre que haya una URL configurada y conexión disponible (sin afectar el modo offline).
      */
     private fun iniciarAutoSincronizacionBot() {
-        val hoy = LocalDate.now()
+        val hoy = if (BuildConfig.DEMO_MODE) LocalDate.of(2026, 12, 5) else LocalDate.now()
         syncScope.launch {
             combine(
                 workerRepository.todos(),

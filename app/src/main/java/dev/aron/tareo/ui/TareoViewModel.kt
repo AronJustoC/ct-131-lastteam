@@ -30,6 +30,7 @@ data class FilaCierre(val trabajador: Trabajador, val asistencia: Asistencia)
 class TareoViewModel @Inject constructor(
     private val repoTrabajadores: WorkerRepository,
     private val repoAsistencias: AttendanceRepository,
+    private val repoRostros: dev.aron.tareo.domain.RostroRepositorio,
 ) : ViewModel() {
 
     val hoy: LocalDate = if (BuildConfig.DEMO_MODE) LocalDate.of(2026, 12, 5) else LocalDate.now()
@@ -51,6 +52,13 @@ class TareoViewModel @Inject constructor(
         asist.mapNotNull { a -> ts.find { it.id == a.trabajadorId }?.let { FilaCierre(it, a) } }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    /** Consolidado de la semana (lunes a domingo) que contiene `hoy`, con los datos de asistencia existentes. */
+    suspend fun consolidadoSemana(): Pair<LocalDate, List<dev.aron.tareo.domain.FilaConsolidado>> {
+        val lunes = dev.aron.tareo.domain.ConsolidadoSemanal.lunesDe(hoy)
+        val datos = trabajadores.value.map { it to repoAsistencias.entre(it.id, lunes, lunes.plusDays(6)) }
+        return lunes to dev.aron.tareo.domain.ConsolidadoSemanal.agregar(lunes, datos)
+    }
+
     fun buscar(texto: String) {
         consulta.value = texto
     }
@@ -65,6 +73,10 @@ class TareoViewModel @Inject constructor(
                     onResultado(null, "Ya existe un trabajador con ese número de documento")
             }
         }
+    }
+
+    fun guardarRostros(rostros: List<dev.aron.tareo.domain.Rostro>) {
+        viewModelScope.launch { rostros.forEach { repoRostros.guardar(it) } }
     }
 
     fun confirmarInformacionLaboral(id: Long, especialidad: String, rango: Rango, onListo: () -> Unit) {

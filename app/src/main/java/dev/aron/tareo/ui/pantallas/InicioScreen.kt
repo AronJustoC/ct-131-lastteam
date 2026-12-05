@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.AccountBox
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -53,6 +54,7 @@ fun InicioScreen(
     onRegistro: () -> Unit,
     onCapturar: (Movimiento) -> Unit,
     onCierre: () -> Unit,
+    onConfiguracion: () -> Unit,
     onAlertas: () -> Unit,
     onExcepciones: () -> Unit,
 ) {
@@ -79,6 +81,10 @@ fun InicioScreen(
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Accion("Excepciones", Icons.Filled.Edit, "Registro de excepciones", onExcepciones, Modifier.weight(1f))
             Accion("Alertas", Icons.Filled.Info, "Panel de alertas y observaciones", onAlertas, Modifier.weight(1f))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Accion("Jornada", Icons.Filled.Settings, "Configuración de jornada", onConfiguracion, Modifier.weight(1f))
+            Spacer(Modifier.weight(1f))
         }
     }
 }

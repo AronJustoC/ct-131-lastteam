@@ -40,11 +40,14 @@ import dev.aron.tareo.ui.pantallas.PanelAlertasScreen
 import dev.aron.tareo.ui.pantallas.PantallaBase
 import dev.aron.tareo.ui.pantallas.RegistroExcepcionesScreen
 import dev.aron.tareo.ui.pantallas.ReporteDisconformidadScreen
+import dev.aron.tareo.ui.pantallas.RevisionIncidenciaScreen
 import dev.aron.tareo.ui.pantallas.CapturaScreen
 import dev.aron.tareo.ui.pantallas.EppScreen
 import dev.aron.tareo.ui.pantallas.IdentificacionScreen
 import dev.aron.tareo.ui.pantallas.RegistroProvisionalScreen
 import dev.aron.tareo.ui.pantallas.CierreScreen
+import dev.aron.tareo.ui.pantallas.ConfiguracionJornadaScreen
+import dev.aron.tareo.ui.pantallas.ConsolidadoScreen
 import dev.aron.tareo.ui.pantallas.InformacionLaboralScreen
 import dev.aron.tareo.ui.pantallas.InicioScreen
 import dev.aron.tareo.ui.pantallas.RegistroPersonalScreen
@@ -79,6 +82,7 @@ fun TareoNavHost() {
                 onRegistro = { nav.navigate("registroPersonal") },
                 onCapturar = { nav.navigate("identificacion/${it.name}") },
                 onCierre = { nav.navigate("cierre") },
+                onConfiguracion = { nav.navigate("configuracion") },
                 onAlertas = {
                     alertasVm.limpiarError()
                     nav.navigate("alertas")
@@ -89,6 +93,7 @@ fun TareoNavHost() {
                 },
             )
         }
+        composable("configuracion") { ConfiguracionJornadaScreen(onVolver = volver) }
         composable("registroPersonal") {
             RegistroPersonalScreen(
                 vm = vm,
@@ -153,9 +158,11 @@ fun TareoNavHost() {
                     alertasVm.limpiarError()
                     nav.navigate("reportar/$id")
                 },
+                onConsolidado = { nav.navigate("consolidado") },
                 onVolver = volver,
             )
         }
+        composable("consolidado") { ConsolidadoScreen(vm = vm, onVolver = volver) }
         composable(
             "reportar/{asistenciaId}",
             arguments = listOf(navArgument("asistenciaId") { type = NavType.LongType }),
@@ -209,6 +216,26 @@ fun TareoNavHost() {
                     )
                 },
                 onCambiarEstado = alertasVm::cambiarEstado,
+                onVolver = volver,
+                mensajeError = error,
+                onRevisar = { nav.navigate("revisionIncidencia/$it") },
+            )
+        }
+        composable(
+            "revisionIncidencia/{id}",
+            arguments = listOf(navArgument("id") { type = NavType.LongType }),
+        ) { entrada ->
+            val id = entrada.arguments?.getLong("id")
+            val alertas by alertasVm.alertas.collectAsState()
+            val error by alertasVm.error.collectAsState()
+            RevisionIncidenciaScreen(
+                alerta = alertas.firstOrNull { it.id == id }?.let { a ->
+                    FilaAlertaUi(
+                        a.id, a.persona, a.motivo, a.comentario, a.fecha, a.estado,
+                        a.historial.map { CambioAlertaUi(it.anterior, it.nuevo, it.responsable, it.fecha) },
+                    )
+                },
+                onGuardar = { estado, resp -> id?.let { alertasVm.cambiarEstado(it, estado, resp) }; volver() },
                 onVolver = volver,
                 mensajeError = error,
             )

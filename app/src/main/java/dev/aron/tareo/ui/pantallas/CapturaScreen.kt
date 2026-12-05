@@ -56,7 +56,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.time.format.DateTimeFormatter
 
-private val HORA = DateTimeFormatter.ofPattern("HH:mm:ss")
+private val HORA = DateTimeFormatter.ofPattern("HH:mm")
 
 /** Ingreso y salida. [onGuardado] recibe el id de la asistencia ya registrada. */
 @Composable
@@ -82,8 +82,8 @@ fun CapturaScreen(
     BackHandler(enabled = datos?.guardando == true) {}
 
     PantallaBase(
-        kicker = "Capturar asistencia",
-        titulo = if (ingreso) "Ingreso" else "Salida",
+        kicker = "Evidencia fotográfica",
+        titulo = if (ingreso) "Capturar asistencia — ingreso" else "Capturar asistencia — salida",
         onVolver = { if (datos?.guardando != true) onVolver() },
         cta = datos?.let { d ->
             {
@@ -105,8 +105,10 @@ fun CapturaScreen(
                 "${d.trabajador.apellidos}, ${d.trabajador.nombres} · ${d.trabajador.codigo}",
                 color = Blanco, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
             )
+            // El único error de validación de Obra es el de texto requerido: obra vacía.
+            val errorObra = d.error?.takeIf { d.obra.isBlank() }
             CampoConEtiqueta(
-                "Obra", d.obra, vm::cambiarObra, null,
+                "Obra", d.obra, vm::cambiarObra, errorObra,
                 nota = if (d.obraEditable) null else "De la asistencia abierta",
             )
             CampoConEtiqueta("Responsable de la captura", d.responsable, vm::cambiarResponsable, null)
@@ -123,7 +125,7 @@ fun CapturaScreen(
                     BotonSecundario("Cancelar cámara", onClick = { mostrarCamara = false })
                 } else {
                     Box(
-                        Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(16.dp)).background(Borde),
+                        Modifier.fillMaxWidth().height(300.dp).clip(RoundedCornerShape(16.dp)).background(Borde),
                         contentAlignment = Alignment.Center,
                     ) {
                         val foto = d.foto
@@ -132,7 +134,7 @@ fun CapturaScreen(
                         } else {
                             Image(
                                 foto.asImageBitmap(), "Foto individual de evidencia",
-                                modifier = Modifier.fillMaxWidth().height(200.dp), contentScale = ContentScale.Fit,
+                                modifier = Modifier.fillMaxWidth().height(300.dp), contentScale = ContentScale.Fit,
                             )
                         }
                     }
@@ -151,13 +153,15 @@ fun CapturaScreen(
                 }
             }
             if (errorPermiso) Text("Concede permiso de cámara para tomar la evidencia.", color = Error)
-            d.error?.let { Text(it, color = Error) }
+            d.error?.takeIf { errorObra == null }?.let { Text(it, color = Error) }
             TarjetaInfo {
                 FilaDato("Hora programada", d.programada.format(HORA))
                 FilaDato("Hora real de captura", if (d.fotoLista) d.real.format(HORA) else "—")
                 FilaDato("Hora computable", if (d.fotoLista) d.computable.format(HORA) else "—")
                 if (d.fotoLista && d.tardanzaMin > 0) FilaDato("Tardanza", "${d.tardanzaMin} min")
-                Text("La hora real original no se modifica.", style = MaterialTheme.typography.bodySmall, color = TextoSecundario)
+            }
+            Text("La hora original no se modifica.", style = MaterialTheme.typography.bodySmall, color = TextoSecundario)
+            TarjetaInfo {
                 Text(d.comprobante, style = MaterialTheme.typography.bodySmall, color = NavyPrimary, fontWeight = FontWeight.SemiBold)
                 val envio = d.envio
                 if (d.asistenciaId != null && envio != null) {

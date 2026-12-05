@@ -30,7 +30,7 @@ fun RegistroProvisionalScreen(
     LaunchedEffect(datos?.asistenciaId) { datos?.asistenciaId?.let(onGuardado) }
 
     PantallaBase(
-        kicker = "Ingreso excepcional",
+        kicker = "Situación B · No registrado",
         titulo = "Registro provisional",
         onVolver = onVolver,
         cta = datos?.let { d ->
@@ -38,8 +38,8 @@ fun RegistroProvisionalScreen(
         },
     ) {
         ContenidoEstado(estado) { d ->
-            EstadoChip(EstadoRegistro.PROVISIONAL.etiqueta, Provisional)
-            CampoConEtiqueta("Nombres (opcional)", d.nombres, { v -> vm.editar { it.copy(nombres = v) } }, null)
+            EstadoChip("Registro provisional — pendiente de completar", Provisional)
+            CampoConEtiqueta("Nombres", d.nombres, { v -> vm.editar { it.copy(nombres = v) } }, null)
             SelectorConEtiqueta(
                 "Tipo de documento", d.tipo.etiqueta, TipoDocumento.entries.map { it.etiqueta },
                 { i -> vm.editar { it.copy(tipo = TipoDocumento.entries[i]) } },

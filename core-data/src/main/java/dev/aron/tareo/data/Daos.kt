@@ -69,3 +69,12 @@ interface EppDao {
     @Query("SELECT * FROM incidencias_epp WHERE asistenciaId = :asistenciaId")
     suspend fun porAsistencia(asistenciaId: Long): List<EppIncidentEntity>
 }
+
+@Dao
+interface RostroDao {
+    @Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE)
+    suspend fun upsert(rostro: RostroEntity)
+
+    @Query("SELECT * FROM rostros WHERE trabajadorId = :trabajadorId ORDER BY id")
+    suspend fun porTrabajador(trabajadorId: Long): List<RostroEntity>
+}

@@ -1,0 +1,48 @@
+name: Release APK (última versión de main)
+
+# Cada push a main recompila los APK y reemplaza el release fijo "latest-apk".
+# Los nombres de archivo no cambian, así que el enlace de descarga es estable.
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - run: chmod +x gradlew
+
+      - name: Compilar APK de ambos flavors
+        run: ./gradlew --no-daemon assembleStandardDebug assembleDemoDebug
+
+      - name: Renombrar APK con nombre fijo
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/standard/debug/app-standard-debug.apk dist/tareo-en-obra.apk
+          cp app/build/outputs/apk/demo/debug/app-demo-debug.apk dist/tareo-en-obra-demo.apk
+
+      - name: Publicar en release latest-apk
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest-apk --yes --cleanup-tag || true
+          gh release create latest-apk dist/tareo-en-obra.apk dist/tareo-en-obra-demo.apk \
+            --target "$GITHUB_SHA" \
+            --prerelease \
+            --title "Última versión de main (APK)" \
+            --notes "Build automático del commit ${GITHUB_SHA:0:7}. APK de depuración para Android 8.0 (API 26) o superior. Flavor standard: tareo-en-obra.apk. Flavor demo con datos ficticios: tareo-en-obra-demo.apk."

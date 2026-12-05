@@ -29,14 +29,25 @@ import dev.aron.tareo.domain.MotivoDisconformidad
 import dev.aron.tareo.ui.componentes.BotonPrimario
 import dev.aron.tareo.ui.componentes.BotonSecundario
 import dev.aron.tareo.ui.componentes.CampoConEtiqueta
+import dev.aron.tareo.ui.componentes.EstadoChip
 import dev.aron.tareo.ui.componentes.TarjetaInfo
+import dev.aron.tareo.ui.theme.Provisional
+import dev.aron.tareo.ui.theme.VerdeAzulado
+import androidx.compose.ui.Alignment
 import dev.aron.tareo.ui.theme.Error
 import dev.aron.tareo.ui.theme.NavyPrimary
 import dev.aron.tareo.ui.theme.TextoSecundario
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
-private val FECHA_ALERTA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
+internal val FECHA_DIA = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+private fun colorEstado(e: EstadoAlerta) = when (e) {
+    EstadoAlerta.REPORTADA -> Error
+    EstadoAlerta.EN_REVISION -> Provisional
+    EstadoAlerta.REGISTRO_CORREGIDO, EstadoAlerta.OBSERVACION_ATENDIDA -> VerdeAzulado
+    EstadoAlerta.SIN_OBSERVACIONES -> TextoSecundario
+}
+internal val FECHA_ALERTA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
 /** Modelo de presentación; conserva dominio separado de los controles de la pantalla. */
 data class CambioAlertaUi(
     val anterior: EstadoAlerta,
@@ -78,23 +89,24 @@ fun ReporteDisconformidadScreen(
             )
         },
     ) {
-        Text("Revisa este comprobante y cuéntanos qué dato debemos verificar.", color = TextoSecundario)
         TarjetaInfo { FilaDato("Registro", registro) }
-        Text("Motivo", color = NavyPrimary, fontWeight = FontWeight.SemiBold)
-        motivos.forEach { motivo ->
-            OpcionRadio(motivo.etiqueta, motivoElegido == motivo) { motivoElegido = motivo }
+        TarjetaInfo {
+            Text("Motivo", color = TextoSecundario, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+            motivos.forEach { motivo ->
+                OpcionRadio(motivo.etiqueta, motivoElegido == motivo) { motivoElegido = motivo }
+            }
         }
         OutlinedTextField(
             value = comentario,
             onValueChange = { comentario = it.take(MAX_COMENTARIO_DISCONFORMIDAD) },
             modifier = Modifier.fillMaxWidth(),
-            label = { Text("Comentario (opcional)") },
+            label = { Text("Comentario") },
             supportingText = { Text("${comentario.length}/$MAX_COMENTARIO_DISCONFORMIDAD caracteres") },
             minLines = 3,
             maxLines = 5,
         )
         mensajeError?.let { Text(it, color = Error, style = MaterialTheme.typography.bodySmall) }
-        Text("Reportar una disconformidad genera una alerta. No modifica las horas registradas.", color = TextoSecundario, style = MaterialTheme.typography.bodySmall)
+        Text("Tu reporte genera una alerta al encargado. Las horas no cambian automáticamente.", color = TextoSecundario, style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -104,6 +116,7 @@ fun PanelAlertasScreen(
     onCambiarEstado: (Long, EstadoAlerta, String) -> Unit,
     onVolver: () -> Unit,
     mensajeError: String? = null,
+    onRevisar: ((Long) -> Unit)? = null,
 ) {
     var filtroEstado by remember { mutableStateOf<EstadoAlerta?>(null) }
     var alertaSeleccionada by remember { mutableStateOf<Long?>(null) }
@@ -117,19 +130,17 @@ fun PanelAlertasScreen(
     val seleccionada = visibles.firstOrNull { it.id == alertaSeleccionada }
 
     PantallaBase(kicker = "Encargado de obra", titulo = "Panel de alertas y observaciones", onVolver = onVolver) {
-        Text("Las alertas ayudan a revisar el registro. La asistencia original y sus horas permanecen intactas.", color = TextoSecundario)
-        Text("Filtrar por estado", color = NavyPrimary, fontWeight = FontWeight.SemiBold)
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             TextButton(onClick = { filtroEstado = null }, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text(if (filtroEstado == null) "Todos ✓" else "Todos")
+                Text(if (filtroEstado == null) "Todos ${alertas.size} ✓" else "Todos ${alertas.size}")
             }
             EstadoAlerta.values().forEach { estado ->
                 TextButton(onClick = { filtroEstado = estado }, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(if (filtroEstado == estado) "${estado.etiqueta} ✓" else estado.etiqueta)
+                    val n = alertas.count { it.estado == estado }
+                    Text(if (filtroEstado == estado) "${estado.etiqueta} $n ✓" else "${estado.etiqueta} $n")
                 }
             }
         }
-        Text("${visibles.size} alertas · más recientes primero", color = TextoSecundario, style = MaterialTheme.typography.bodySmall)
         mensajeError?.let { Text(it, color = Error, style = MaterialTheme.typography.bodySmall) }
         if (visibles.isEmpty()) {
             TarjetaInfo { Text("No hay alertas para estos filtros.", color = TextoSecundario) }
@@ -147,17 +158,20 @@ fun PanelAlertasScreen(
                     }.padding(vertical = 4.dp),
                     verticalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(alerta.persona, color = NavyPrimary, fontWeight = FontWeight.SemiBold)
-                        Text(alerta.fecha.format(FECHA_ALERTA), color = TextoSecundario, style = MaterialTheme.typography.bodySmall)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(alerta.persona, color = NavyPrimary, fontWeight = FontWeight.Bold)
+                            Text("${alerta.motivo.etiqueta} · ${alerta.fecha.format(FECHA_DIA)}", color = TextoSecundario, style = MaterialTheme.typography.bodySmall)
+                        }
+                        EstadoChip(alerta.estado.etiqueta, colorEstado(alerta.estado))
                     }
-                    Text(alerta.motivo.etiqueta, color = NavyPrimary)
-                    Text(alerta.estado.etiqueta, color = TextoSecundario, style = MaterialTheme.typography.labelMedium)
                     if (alerta.comentario.isNotBlank()) Text(alerta.comentario, color = TextoSecundario, style = MaterialTheme.typography.bodySmall)
                     Text(if (alertaSeleccionada == alerta.id) "Seleccionada" else "Ver trazabilidad y actualizar", color = NavyPrimary, style = MaterialTheme.typography.labelSmall)
                 }
+                onRevisar?.let { r -> TextButton(onClick = { r(alerta.id) }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Revisar incidencia") } }
             }
         }
+        Text("Las correcciones quedan con trazabilidad; la hora original se conserva.", color = TextoSecundario, style = MaterialTheme.typography.bodySmall)
         if (seleccionada != null) {
             TarjetaInfo {
                 Text("Trazabilidad de la observación", color = NavyPrimary, fontWeight = FontWeight.Bold)
