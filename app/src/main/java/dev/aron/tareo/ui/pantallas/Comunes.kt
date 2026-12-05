@@ -128,3 +128,13 @@ fun FilaDato(etiqueta: String, valor: String) {
         Text(valor, color = NavyPrimary, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
     }
 }
+
+/** Pinta Loading / Error y delega el contenido en Success. */
+@Composable
+fun <T> ContenidoEstado(estado: dev.aron.tareo.ui.UiEstado<T>, contenido: @Composable (T) -> Unit) {
+    when (estado) {
+        dev.aron.tareo.ui.UiEstado.Loading -> Text("Cargando…", color = Color.White, style = MaterialTheme.typography.bodyLarge)
+        is dev.aron.tareo.ui.UiEstado.Error -> Text(estado.mensaje, color = Color.White, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+        is dev.aron.tareo.ui.UiEstado.Success -> contenido(estado.datos)
+    }
+}
