@@ -61,7 +61,7 @@ flowchart LR
 
 1. Instalar la app (flavor `demoDebug` o `standardDebug`).
 2. **Personal**: registrar un trabajador ficticio.
-3. **Ingreso**: buscarlo, identificarlo y capturar la foto.
+3. **Ingreso**: buscarlo, identificarlo y capturar la foto. Si la foto no tiene coincidencia, tocar el recuadro de la persona en la foto y asignarle el trabajador: esa cara queda guardada como rostro frontal para las siguientes veces.
 4. **Salida**: marcar la salida.
 5. **Cierre**: revisar horas decimales y confirmar.
 

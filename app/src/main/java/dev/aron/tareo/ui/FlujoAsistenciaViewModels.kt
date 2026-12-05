@@ -90,9 +90,23 @@ class IdentificacionViewModel @Inject constructor(
 
     fun seleccionar(t: Trabajador) { _seleccionado.value = t }
 
+    /** Foto analizada: se muestra con sus recuadros cuando no hay coincidencia o se busca a mano. */
+    private val _foto = MutableStateFlow<Bitmap?>(null)
+    val foto: StateFlow<Bitmap?> = _foto.asStateFlow()
+
+    private val _caras = MutableStateFlow<List<CaraFoto>>(emptyList())
+    val caras: StateFlow<List<CaraFoto>> = _caras.asStateFlow()
+
+    /** Cara tocada en la foto, pendiente de asignar a un trabajador. */
+    private val _caraElegida = MutableStateFlow<CaraFoto?>(null)
+    val caraElegida: StateFlow<CaraFoto?> = _caraElegida.asStateFlow()
+
     fun analizarFoto(foto: Bitmap) = viewModelScope.launch {
         _analizando.value = true
         _busquedaManual.value = false
+        _foto.value = foto
+        _caraElegida.value = null
+        _caras.value = runCatching { reconocedor.caras(foto) }.getOrDefault(emptyList())
         _sugerencias.value = try {
             reconocedor.sugerir(foto)
         } catch (e: CancellationException) {
@@ -101,6 +115,19 @@ class IdentificacionViewModel @Inject constructor(
             emptyList() // fallo del reconocedor = sin coincidencia, no error para el usuario
         }
         _analizando.value = false
+    }
+
+    fun elegirCara(cara: CaraFoto) { _caraElegida.value = cara }
+
+    /** Asigna la cara elegida al trabajador y lo deja seleccionado para confirmar. */
+    fun asignarCara(t: Trabajador) = viewModelScope.launch {
+        val cara = _caraElegida.value
+        val foto = _foto.value
+        if (cara != null && foto != null) {
+            runCatching { reconocedor.asignar(t.id, cara, foto) }
+        }
+        _caraElegida.value = null
+        _seleccionado.value = t
     }
 
     fun activarBusquedaManual() { _busquedaManual.value = true }

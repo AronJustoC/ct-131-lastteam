@@ -3,9 +3,11 @@ package dev.aron.tareo.rostro
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Rect
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.face.FaceDetection
 import com.google.mlkit.vision.face.FaceDetectorOptions
+import dev.aron.tareo.domain.CaraDetectada
 import dev.aron.tareo.domain.ReconocedorRostro
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -45,11 +47,23 @@ class ReconocedorRostroMl(private val contexto: Context) : ReconocedorRostro {
     }
 
     override suspend fun embedding(imagen: ByteArray): FloatArray? = withContext(Dispatchers.Default) {
-        val bitmap = BitmapFactory.decodeByteArray(imagen, 0, imagen.size)
-            ?: throw IllegalArgumentException("Imagen no decodificable")
+        val bitmap = decodificar(imagen)
+        val caja = detectarCaras(bitmap).maxByOrNull { it.width() * it.height() } ?: return@withContext null
+        embeddingDe(bitmap, caja)
+    }
+
+    override suspend fun caras(imagen: ByteArray): List<CaraDetectada> = withContext(Dispatchers.Default) {
+        val bitmap = decodificar(imagen)
+        detectarCaras(bitmap).map { caja ->
+            CaraDetectada(caja.left, caja.top, caja.right, caja.bottom, embeddingDe(bitmap, caja))
+        }
+    }
+
+    private fun decodificar(imagen: ByteArray): Bitmap =
+        BitmapFactory.decodeByteArray(imagen, 0, imagen.size) ?: throw IllegalArgumentException("Imagen no decodificable")
+
+    private fun embeddingDe(bitmap: Bitmap, caja: Rect): FloatArray {
         interprete // falla pronto y claro si el modelo no existe
-        val rostro = detectar(bitmap) ?: return@withContext null
-        val caja = rostro.boundingBox
         val x = caja.left.coerceIn(0, bitmap.width - 1)
         val y = caja.top.coerceIn(0, bitmap.height - 1)
         val ancho = (caja.right.coerceAtMost(bitmap.width) - x).coerceAtLeast(1)
@@ -67,14 +81,12 @@ class ReconocedorRostroMl(private val contexto: Context) : ReconocedorRostro {
         synchronized(interprete) { interprete.run(entrada, salida) }
         val v = salida[0]
         val norma = sqrt(v.sumOf { (it * it).toDouble() }).toFloat()
-        if (norma > 0f) FloatArray(DIM) { v[it] / norma } else v
+        return if (norma > 0f) FloatArray(DIM) { v[it] / norma } else v
     }
 
-    private suspend fun detectar(bitmap: Bitmap) = suspendCancellableCoroutine { cont ->
+    private suspend fun detectarCaras(bitmap: Bitmap): List<Rect> = suspendCancellableCoroutine { cont ->
         detector.process(InputImage.fromBitmap(bitmap, 0))
-            .addOnSuccessListener { caras ->
-                cont.resume(caras.maxByOrNull { it.boundingBox.width() * it.boundingBox.height() })
-            }
+            .addOnSuccessListener { caras -> cont.resume(caras.map { it.boundingBox }) }
             .addOnFailureListener { cont.resumeWithException(it) }
     }
 

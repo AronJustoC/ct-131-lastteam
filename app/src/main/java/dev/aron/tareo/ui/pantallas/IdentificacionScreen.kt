@@ -4,11 +4,15 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import android.graphics.Bitmap
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -26,14 +30,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import dev.aron.tareo.camara.CamaraEvidencia
 import dev.aron.tareo.domain.Movimiento
 import dev.aron.tareo.domain.Trabajador
+import dev.aron.tareo.ui.CaraFoto
 import dev.aron.tareo.ui.IdentificacionViewModel
 import dev.aron.tareo.ui.Sugerencia
 import dev.aron.tareo.ui.UiEstado
@@ -50,6 +61,38 @@ import dev.aron.tareo.ui.theme.Superficie
 import dev.aron.tareo.ui.theme.TextoSecundario
 import dev.aron.tareo.ui.theme.VerdeAzulado
 import java.time.LocalDateTime
+import kotlin.math.roundToInt
+
+/** Foto analizada con un recuadro por cara. Tocar un recuadro lo elige; la cara elegida se resalta en amarillo. */
+@Composable
+private fun FotoConCaras(foto: Bitmap, caras: List<CaraFoto>, elegida: CaraFoto?, onElegir: (CaraFoto) -> Unit) {
+    val imagen = remember(foto) { foto.asImageBitmap() }
+    Canvas(
+        Modifier
+            .fillMaxWidth()
+            .aspectRatio(foto.width.toFloat() / foto.height)
+            .pointerInput(caras) {
+                detectTapGestures { punto ->
+                    val escala = size.width.toFloat() / foto.width
+                    caras.firstOrNull { c ->
+                        punto.x in c.caja.left * escala..c.caja.right * escala &&
+                            punto.y in c.caja.top * escala..c.caja.bottom * escala
+                    }?.let(onElegir)
+                }
+            },
+    ) {
+        val escala = size.width / foto.width
+        drawImage(imagen, dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()))
+        caras.forEach { c ->
+            drawRect(
+                color = if (c == elegida) Amarillo else Blanco,
+                topLeft = Offset(c.caja.left * escala, c.caja.top * escala),
+                size = Size(c.caja.width() * escala, c.caja.height() * escala),
+                style = Stroke(width = 3.dp.toPx()),
+            )
+        }
+    }
+}
 
 /** "+51 9•• ••• 218": solo si hay WhatsApp verificado y número suficiente; si no, null. */
 internal fun destinoEnmascarado(t: Trabajador): String? {
@@ -72,6 +115,9 @@ fun IdentificacionScreen(
     val sugerencias by vm.sugerencias.collectAsState()
     val analizando by vm.analizando.collectAsState()
     val busquedaManual by vm.busquedaManual.collectAsState()
+    val foto by vm.foto.collectAsState()
+    val caras by vm.caras.collectAsState()
+    val caraElegida by vm.caraElegida.collectAsState()
     val contexto = LocalContext.current
     var mostrarCamara by rememberSaveable { mutableStateOf(false) }
     var errorPermiso by rememberSaveable { mutableStateOf(false) }
@@ -122,11 +168,23 @@ fun IdentificacionScreen(
         }
 
         if (top == null || busquedaManual) {
+            // Sin coincidencia: el operador toca la persona en la foto y luego le asigna un trabajador.
+            foto?.let { f ->
+                FotoConCaras(f, caras, caraElegida) { vm.elegirCara(it) }
+                Text(
+                    if (caraElegida == null) "Toca el recuadro de la persona en la foto." else "Ahora busca y toca al trabajador.",
+                    color = TextoSecundario,
+                )
+            }
             CampoConEtiqueta("Buscar en personal registrado", consulta, vm::buscar, null)
             if (consulta.isNotBlank()) {
                 ContenidoEstado(resultados) { lista ->
                     if (lista.isEmpty()) Text("Sin resultados", color = TextoSecundario)
-                    lista.take(6).forEach { t -> FilaTrabajador(t, t.id == seleccionado?.id) { vm.seleccionar(t) } }
+                    lista.take(6).forEach { t ->
+                        FilaTrabajador(t, t.id == seleccionado?.id) {
+                            if (caraElegida != null) vm.asignarCara(t) else vm.seleccionar(t)
+                        }
+                    }
                 }
             }
         }
