@@ -206,6 +206,7 @@ fun CierreScreen(vm: TareoViewModel, onReportar: (Long) -> Unit, onConsolidado: 
             }
             Text("Las horas extra se registran como ejecutadas, sin aprobación.", style = MaterialTheme.typography.bodySmall, color = TextoSecundario)
             ResumenTurno(filas)
+            Spacer(Modifier.height(200.dp))
         }
     }
 }
