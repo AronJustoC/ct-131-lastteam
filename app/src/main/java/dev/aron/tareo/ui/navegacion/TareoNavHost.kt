@@ -45,6 +45,7 @@ import dev.aron.tareo.ui.pantallas.EppScreen
 import dev.aron.tareo.ui.pantallas.IdentificacionScreen
 import dev.aron.tareo.ui.pantallas.RegistroProvisionalScreen
 import dev.aron.tareo.ui.pantallas.CierreScreen
+import dev.aron.tareo.ui.pantallas.ConsolidadoScreen
 import dev.aron.tareo.ui.pantallas.InformacionLaboralScreen
 import dev.aron.tareo.ui.pantallas.InicioScreen
 import dev.aron.tareo.ui.pantallas.RegistroPersonalScreen
@@ -153,9 +154,11 @@ fun TareoNavHost() {
                     alertasVm.limpiarError()
                     nav.navigate("reportar/$id")
                 },
+                onConsolidado = { nav.navigate("consolidado") },
                 onVolver = volver,
             )
         }
+        composable("consolidado") { ConsolidadoScreen(vm = vm, onVolver = volver) }
         composable(
             "reportar/{asistenciaId}",
             arguments = listOf(navArgument("asistenciaId") { type = NavType.LongType }),
