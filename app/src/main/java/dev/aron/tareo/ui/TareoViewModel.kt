@@ -51,6 +51,13 @@ class TareoViewModel @Inject constructor(
         asist.mapNotNull { a -> ts.find { it.id == a.trabajadorId }?.let { FilaCierre(it, a) } }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    /** Consolidado de la semana (lunes a domingo) que contiene `hoy`, con los datos de asistencia existentes. */
+    suspend fun consolidadoSemana(): Pair<LocalDate, List<dev.aron.tareo.domain.FilaConsolidado>> {
+        val lunes = dev.aron.tareo.domain.ConsolidadoSemanal.lunesDe(hoy)
+        val datos = trabajadores.value.map { it to repoAsistencias.entre(it.id, lunes, lunes.plusDays(6)) }
+        return lunes to dev.aron.tareo.domain.ConsolidadoSemanal.agregar(lunes, datos)
+    }
+
     fun buscar(texto: String) {
         consulta.value = texto
     }

@@ -42,7 +42,7 @@ private fun FilaCierre.estado(): String =
     if (trabajador.estado == EstadoRegistro.CONFIRMADO) "completo" else "provisional"
 
 @Composable
-fun CierreScreen(vm: TareoViewModel, onReportar: (Long) -> Unit, onVolver: () -> Unit) {
+fun CierreScreen(vm: TareoViewModel, onReportar: (Long) -> Unit, onConsolidado: () -> Unit, onVolver: () -> Unit) {
     val ctx = LocalContext.current
     val filas by vm.cierre.collectAsState()
 
@@ -54,10 +54,14 @@ fun CierreScreen(vm: TareoViewModel, onReportar: (Long) -> Unit, onVolver: () ->
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 BotonPrimario("Exportar CSV", habilitado = filas.isNotEmpty(), onClick = { exportar(ctx, vm.hoy, filas) })
                 BotonPrimario("Exportar Excel", habilitado = filas.isNotEmpty(), onClick = { exportarXlsx(ctx, vm.hoy, filas) })
+                TextButton(onClick = onConsolidado, modifier = Modifier.fillMaxWidth()) {
+                    Text("Ver consolidado semanal", color = Blanco)
+                }
             }
         },
     ) {
         if (filas.isEmpty()) Text("Aún no hay asistencias hoy", color = Blanco)
+        if (filas.isNotEmpty()) ResumenTurno(filas)
         TarjetaInfo {
             filas.forEachIndexed { i, f ->
                 if (i > 0) HorizontalDivider(Modifier.padding(vertical = 8.dp))
@@ -120,4 +124,32 @@ private fun exportarXlsx(ctx: Context, fecha: LocalDate, filas: List<FilaCierre>
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
     ctx.startActivity(Intent.createChooser(envio, "Exportar Excel"))
+}
+
+/** Resumen del turno (sección de Cierre): totales sobre turnos cerrados; los abiertos no tienen dato. */
+@Composable
+private fun ResumenTurno(filas: List<FilaCierre>) {
+    val cerrados = filas.mapNotNull { it.asistencia.computo }
+    val abiertos = filas.size - cerrados.size
+    val neto = cerrados.sumOf { it.ordinariosMin }
+    val extra = cerrados.sumOf { it.extraMin + it.horasExtraMin }
+    val pendientes = filas.count { it.trabajador.estado != EstadoRegistro.CONFIRMADO }
+    fun hm(min: Long) = "${min / 60} h ${min % 60} min"
+    TarjetaInfo {
+        Text("RESUMEN DEL TURNO", style = MaterialTheme.typography.labelSmall, color = TextoSecundario)
+        Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Column {
+                Text("Neto", style = MaterialTheme.typography.labelSmall, color = TextoSecundario)
+                Text(if (cerrados.isEmpty()) "—" else hm(neto), color = NavyPrimary, fontWeight = FontWeight.SemiBold)
+            }
+            Column {
+                Text("Extra", style = MaterialTheme.typography.labelSmall, color = TextoSecundario)
+                Text(if (cerrados.isEmpty()) "—" else hm(extra), color = NavyPrimary, fontWeight = FontWeight.SemiBold)
+            }
+            Column {
+                Text("Abiertos / Pendientes", style = MaterialTheme.typography.labelSmall, color = TextoSecundario)
+                Text("$abiertos / $pendientes", color = NavyPrimary, fontWeight = FontWeight.SemiBold)
+            }
+        }
+    }
 }
