@@ -16,8 +16,8 @@ import dev.aron.tareo.ui.componentes.BotonPrimario
 import dev.aron.tareo.ui.componentes.CampoConEtiqueta
 import dev.aron.tareo.ui.componentes.EstadoChip
 import dev.aron.tareo.ui.componentes.SelectorConEtiqueta
+import dev.aron.tareo.ui.theme.Blanco
 import dev.aron.tareo.ui.theme.Provisional
-import androidx.compose.ui.graphics.Color
 
 @Composable
 fun RegistroProvisionalScreen(
@@ -46,10 +46,10 @@ fun RegistroProvisionalScreen(
             )
             CampoConEtiqueta("Número de documento", d.documento, { v -> vm.editar { it.copy(documento = v) } }, null)
             CampoConEtiqueta("Obra", d.obra, { v -> vm.editar { it.copy(obra = v) } }, null)
-            d.error?.let { Text(it, color = Color.White, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold) }
+            d.error?.let { Text(it, color = Blanco, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold) }
             Text(
                 "Acumula asistencia desde este registro. El registro completo habilita el pago.",
-                color = Color.White, style = MaterialTheme.typography.bodySmall,
+                color = Blanco, style = MaterialTheme.typography.bodySmall,
             )
         }
     }

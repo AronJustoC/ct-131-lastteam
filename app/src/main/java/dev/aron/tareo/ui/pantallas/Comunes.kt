@@ -40,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dev.aron.tareo.ui.theme.Blanco
 import dev.aron.tareo.ui.theme.Fondo
 import dev.aron.tareo.ui.theme.NavyPrimary
 import dev.aron.tareo.ui.theme.TextoSecundario
@@ -78,9 +79,9 @@ fun PantallaBase(
         ) {
             LogoTareo()
             Spacer(Modifier.width(10.dp))
-            Text("TAREO EN OBRA", style = MaterialTheme.typography.labelSmall, color = Color.White, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+            Text("TAREO EN OBRA", style = MaterialTheme.typography.labelSmall, color = Blanco, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
             Spacer(Modifier.weight(1f))
-            if (onVolver != null) TextButton(onClick = onVolver, modifier = Modifier.heightIn(min = 48.dp)) { Text("Volver", color = Color.White) }
+            if (onVolver != null) TextButton(onClick = onVolver, modifier = Modifier.heightIn(min = 48.dp)) { Text("Volver", color = Blanco) }
         }
         Column(
             modifier = Modifier
@@ -91,7 +92,7 @@ fun PantallaBase(
         ) {
             Column {
                 Text(kicker, style = MaterialTheme.typography.labelMedium, color = EyebrowClaro, fontWeight = FontWeight.Bold)
-                Text(titulo, style = MaterialTheme.typography.headlineMedium, color = Color.White, fontWeight = FontWeight.ExtraBold)
+                Text(titulo, style = MaterialTheme.typography.headlineMedium, color = Blanco, fontWeight = FontWeight.ExtraBold)
             }
             contenido()
             Spacer(Modifier.height(8.dp))
@@ -133,8 +134,8 @@ fun FilaDato(etiqueta: String, valor: String) {
 @Composable
 fun <T> ContenidoEstado(estado: dev.aron.tareo.ui.UiEstado<T>, contenido: @Composable (T) -> Unit) {
     when (estado) {
-        dev.aron.tareo.ui.UiEstado.Loading -> Text("Cargando…", color = Color.White, style = MaterialTheme.typography.bodyLarge)
-        is dev.aron.tareo.ui.UiEstado.Error -> Text(estado.mensaje, color = Color.White, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+        dev.aron.tareo.ui.UiEstado.Loading -> Text("Cargando…", color = Blanco, style = MaterialTheme.typography.bodyLarge)
+        is dev.aron.tareo.ui.UiEstado.Error -> Text(estado.mensaje, color = Blanco, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
         is dev.aron.tareo.ui.UiEstado.Success -> contenido(estado.datos)
     }
 }

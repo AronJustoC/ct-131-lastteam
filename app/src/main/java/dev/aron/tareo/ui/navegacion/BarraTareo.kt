@@ -20,10 +20,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import dev.aron.tareo.ui.theme.Amarillo
+import dev.aron.tareo.ui.theme.Blanco
 import dev.aron.tareo.ui.theme.NavyPrimary
 
 private class Destino(val ruta: String, val prefijo: String, val etiqueta: String, val off: ImageVector, val on: ImageVector)
@@ -37,7 +37,7 @@ private val destinos = listOf(
 
 @Composable
 fun BarraTareo(rutaActual: String?, onIr: (String) -> Unit) {
-    NavigationBar(containerColor = NavyPrimary, contentColor = Color.White) {
+    NavigationBar(containerColor = NavyPrimary, contentColor = Blanco) {
         destinos.forEach { d ->
             val sel = rutaActual?.startsWith(d.prefijo) == true
             val escala by animateFloatAsState(if (sel) 1f else 0.96f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium), label = "escala")
@@ -54,7 +54,7 @@ fun BarraTareo(rutaActual: String?, onIr: (String) -> Unit) {
                 label = { Text(d.etiqueta) },
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = NavyPrimary, selectedTextColor = Amarillo, indicatorColor = Amarillo,
-                    unselectedIconColor = Color.White.copy(alpha = 0.75f), unselectedTextColor = Color.White.copy(alpha = 0.75f),
+                    unselectedIconColor = Blanco.copy(alpha = 0.75f), unselectedTextColor = Blanco.copy(alpha = 0.75f),
                 ),
             )
         }
