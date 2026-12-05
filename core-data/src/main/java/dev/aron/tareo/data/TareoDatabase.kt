@@ -7,10 +7,10 @@ import androidx.room.TypeConverters
 
 @Database(
     entities = [
-        WorkerEntity::class, AttendanceEntity::class, EppIncidentEntity::class,
+        WorkerEntity::class, AttendanceEntity::class, EppIncidentEntity::class, RostroEntity::class,
         ExceptionEntity::class, DisconformidadEntity::class, CambioAlertaEntity::class,
     ],
-    version = 4,
+    version = 5,
     autoMigrations = [AutoMigration(from = 1, to = 2)],
     exportSchema = true,
 )
@@ -21,4 +21,5 @@ abstract class TareoDatabase : RoomDatabase() {
     abstract fun eppDao(): EppDao
     abstract fun disconformidadDao(): DisconformidadDao
     abstract fun excepcionDao(): ExcepcionDao
+    abstract fun rostroDao(): RostroDao
 }

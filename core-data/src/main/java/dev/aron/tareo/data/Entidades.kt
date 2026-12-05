@@ -112,3 +112,23 @@ data class ExceptionEntity(
     val minutos: Int? = null,
     val hora: String? = null,
 )
+
+@Entity(
+    tableName = "rostros",
+    foreignKeys = [
+        ForeignKey(
+            entity = WorkerEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["trabajadorId"],
+            onDelete = ForeignKey.RESTRICT,
+        ),
+    ],
+    indices = [Index(value = ["trabajadorId", "tipo"], unique = true)],
+)
+data class RostroEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val trabajadorId: Long,
+    val tipo: String,
+    val ruta: String,
+    @ColumnInfo(typeAffinity = ColumnInfo.BLOB) val embedding: ByteArray? = null,
+)
