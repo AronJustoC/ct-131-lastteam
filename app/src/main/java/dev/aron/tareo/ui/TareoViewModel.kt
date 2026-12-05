@@ -5,6 +5,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import androidx.lifecycle.viewModelScope
 import dev.aron.tareo.data.AttendanceRepository
 import dev.aron.tareo.data.WorkerRepository
+import dev.aron.tareo.BuildConfig
 import dev.aron.tareo.domain.Asistencia
 import dev.aron.tareo.domain.EstadoRegistro
 import dev.aron.tareo.domain.Rango
@@ -31,7 +32,7 @@ class TareoViewModel @Inject constructor(
     private val repoAsistencias: AttendanceRepository,
 ) : ViewModel() {
 
-    val hoy: LocalDate = LocalDate.now()
+    val hoy: LocalDate = if (BuildConfig.DEMO_MODE) LocalDate.of(2026, 12, 5) else LocalDate.now()
 
     val trabajadores: StateFlow<List<Trabajador>> = repoTrabajadores.todos()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())

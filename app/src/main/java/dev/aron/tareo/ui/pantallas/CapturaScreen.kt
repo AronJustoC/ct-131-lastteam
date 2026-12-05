@@ -1,6 +1,13 @@
 package dev.aron.tareo.ui.pantallas
 
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -11,22 +18,37 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import dev.aron.tareo.camara.CamaraEvidencia
+import dev.aron.tareo.camara.EvidenciaFotografica
 import dev.aron.tareo.domain.Movimiento
 import dev.aron.tareo.ui.CapturaViewModel
 import dev.aron.tareo.ui.UiEstado
 import dev.aron.tareo.ui.componentes.BotonPrimario
+import dev.aron.tareo.ui.componentes.BotonSecundario
 import dev.aron.tareo.ui.componentes.CampoConEtiqueta
 import dev.aron.tareo.ui.componentes.TarjetaInfo
 import dev.aron.tareo.ui.theme.Borde
 import dev.aron.tareo.ui.theme.NavyPrimary
 import dev.aron.tareo.ui.theme.TextoSecundario
+import dev.aron.tareo.ui.theme.Error
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
 import java.time.format.DateTimeFormatter
 
 private val HORA = DateTimeFormatter.ofPattern("HH:mm:ss")
@@ -39,20 +61,31 @@ fun CapturaScreen(
     onGuardado: (Long) -> Unit,
     vm: CapturaViewModel = hiltViewModel(),
 ) {
+    val contexto = LocalContext.current
+    val archivos = contexto.applicationContext.filesDir
+    val directorio = remember(archivos) { File(archivos, "evidencias") }
+    var mostrarCamara by rememberSaveable { mutableStateOf(false) }
+    var errorPermiso by rememberSaveable { mutableStateOf(false) }
+    val permiso = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { concedido ->
+        mostrarCamara = concedido
+        errorPermiso = !concedido
+    }
+
     val estado by vm.estado.collectAsState()
     val datos = (estado as? UiEstado.Success)?.datos
     LaunchedEffect(datos?.asistenciaId) { datos?.asistenciaId?.let(onGuardado) }
     val ingreso = movimiento == Movimiento.INGRESO
+    BackHandler(enabled = datos?.guardando == true) {}
 
     PantallaBase(
         kicker = "Capturar asistencia",
         titulo = if (ingreso) "Ingreso" else "Salida",
-        onVolver = onVolver,
+        onVolver = { if (datos?.guardando != true) onVolver() },
         cta = datos?.let { d ->
             {
                 BotonPrimario(
                     if (ingreso) "Capturar ingreso" else "Capturar salida",
-                    habilitado = !d.guardando && d.asistenciaId == null,
+                    habilitado = !d.guardando && !mostrarCamara && d.asistenciaId == null,
                     onClick = vm::guardar,
                 )
             }
@@ -64,21 +97,57 @@ fun CapturaScreen(
                 color = Color.White, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
             )
             CampoConEtiqueta(
-                "Obra", d.obra, vm::cambiarObra, d.error,
+                "Obra", d.obra, vm::cambiarObra, null,
                 nota = if (d.obraEditable) null else "De la asistencia abierta",
             )
-            // Sin cámara en esta fase (issue #12): la evidencia queda marcada como pendiente.
-            Box(
-                Modifier.fillMaxWidth().height(160.dp).clip(RoundedCornerShape(16.dp)).background(Borde),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text("Foto pendiente", color = TextoSecundario, fontWeight = FontWeight.SemiBold)
+            CampoConEtiqueta("Responsable de la captura", d.responsable, vm::cambiarResponsable, null)
+            Column {
+                if (mostrarCamara) {
+                    CamaraEvidencia(vm::horaDisparo) { foto ->
+                        vm.fijarCaptura(foto.horaReal, foto.imagen) { obra, responsable ->
+                            withContext(Dispatchers.IO) {
+                                EvidenciaFotografica.guardar(directorio, foto, obra, movimiento, responsable)
+                            }
+                        }
+                        mostrarCamara = false
+                    }
+                    BotonSecundario("Cancelar cámara", onClick = { mostrarCamara = false })
+                } else {
+                    Box(
+                        Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(16.dp)).background(Borde),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        val foto = d.foto
+                        if (foto == null) {
+                            Text("Foto pendiente", color = TextoSecundario, fontWeight = FontWeight.SemiBold)
+                        } else {
+                            Image(
+                                foto.asImageBitmap(), "Foto individual de evidencia",
+                                modifier = Modifier.fillMaxWidth().height(200.dp), contentScale = ContentScale.Fit,
+                            )
+                        }
+                    }
+                    if (!d.guardando && d.asistenciaId == null) {
+                        BotonSecundario(if (d.fotoLista) "Repetir foto" else "Abrir cámara", onClick = {
+                            errorPermiso = false
+                            if (ContextCompat.checkSelfPermission(contexto, Manifest.permission.CAMERA) ==
+                                PackageManager.PERMISSION_GRANTED
+                            ) {
+                                mostrarCamara = true
+                            } else {
+                                permiso.launch(Manifest.permission.CAMERA)
+                            }
+                        })
+                    }
+                }
             }
+            if (errorPermiso) Text("Concede permiso de cámara para tomar la evidencia.", color = Error)
+            d.error?.let { Text(it, color = Error) }
             TarjetaInfo {
                 FilaDato("Hora programada", d.programada.format(HORA))
-                FilaDato("Hora real de captura", d.real.format(HORA))
-                FilaDato("Hora computable", d.computable.format(HORA))
-                if (d.tardanzaMin > 0) FilaDato("Tardanza", "${d.tardanzaMin} min")
+                FilaDato("Hora real de captura", if (d.fotoLista) d.real.format(HORA) else "—")
+                FilaDato("Hora computable", if (d.fotoLista) d.computable.format(HORA) else "—")
+                if (d.fotoLista && d.tardanzaMin > 0) FilaDato("Tardanza", "${d.tardanzaMin} min")
                 Text("La hora real original no se modifica.", style = MaterialTheme.typography.bodySmall, color = TextoSecundario)
                 Text(d.comprobante, style = MaterialTheme.typography.bodySmall, color = NavyPrimary, fontWeight = FontWeight.SemiBold)
             }

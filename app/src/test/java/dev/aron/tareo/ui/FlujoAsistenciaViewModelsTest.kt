@@ -28,6 +28,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.io.File
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -114,9 +115,25 @@ class FlujoAsistenciaViewModelsTest {
         assertTrue(asistencias.datos.isEmpty())
 
         captura.cambiarObra("Obra de prueba")
+        captura.cambiarResponsable("Responsable de prueba")
         captura.guardar()
+        assertNotNull((captura.estado.value as UiEstado.Success).datos.error)
+        assertTrue(asistencias.datos.isEmpty())
+
+        val evidencia = File.createTempFile("ev-demo-", ".jpg")
+        try {
+            captura.fijarCaptura(captura.horaDisparo()) { obra, responsable ->
+                assertEquals("Obra de prueba", obra)
+                assertEquals("Responsable de prueba", responsable)
+                evidencia
+            }
+            captura.guardar()
+            assertEquals(evidencia.name, asistencias.datos.single().evidenciaIngreso)
+            assertEquals(captura.horaDisparo(), asistencias.datos.single().ingresoReal)
+        } finally {
+            evidencia.delete()
+        }
         val id = (captura.estado.value as UiEstado.Success).datos.asistenciaId!!
-        assertEquals(EVIDENCIA_PENDIENTE, asistencias.datos.single().evidenciaIngreso)
 
         val vmEpp = EppViewModel(SavedStateHandle(mapOf("asistenciaId" to id)), trabajadores, asistencias, epp)
         val e = (vmEpp.estado.value as UiEstado.Success).datos

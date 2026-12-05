@@ -14,7 +14,10 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -26,7 +29,17 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import dev.aron.tareo.domain.Movimiento
+import dev.aron.tareo.ui.AlertasViewModel
+import dev.aron.tareo.ui.ExcepcionesViewModel
 import dev.aron.tareo.ui.TareoViewModel
+import dev.aron.tareo.ui.pantallas.CambioAlertaUi
+import dev.aron.tareo.ui.pantallas.EstadoInterpretacionUi
+import dev.aron.tareo.ui.pantallas.FilaAlertaUi
+import dev.aron.tareo.ui.pantallas.InterpretacionExcepcionUi
+import dev.aron.tareo.ui.pantallas.PanelAlertasScreen
+import dev.aron.tareo.ui.pantallas.PantallaBase
+import dev.aron.tareo.ui.pantallas.RegistroExcepcionesScreen
+import dev.aron.tareo.ui.pantallas.ReporteDisconformidadScreen
 import dev.aron.tareo.ui.pantallas.CapturaScreen
 import dev.aron.tareo.ui.pantallas.EppScreen
 import dev.aron.tareo.ui.pantallas.IdentificacionScreen
@@ -40,6 +53,8 @@ import dev.aron.tareo.ui.pantallas.RegistroPersonalScreen
 fun TareoNavHost() {
     val nav = rememberNavController()
     val vm: TareoViewModel = hiltViewModel()
+    val alertasVm: AlertasViewModel = hiltViewModel()
+    val excepcionesVm: ExcepcionesViewModel = hiltViewModel()
     val volver: () -> Unit = { nav.popBackStack() }
 
     val ruta = nav.currentBackStackEntryAsState().value?.destination?.route
@@ -64,6 +79,14 @@ fun TareoNavHost() {
                 onRegistro = { nav.navigate("registroPersonal") },
                 onCapturar = { nav.navigate("identificacion/${it.name}") },
                 onCierre = { nav.navigate("cierre") },
+                onAlertas = {
+                    alertasVm.limpiarError()
+                    nav.navigate("alertas")
+                },
+                onExcepciones = {
+                    excepcionesVm.seleccionarFecha(vm.hoy)
+                    nav.navigate("excepciones")
+                },
             )
         }
         composable("registroPersonal") {
@@ -123,7 +146,73 @@ fun TareoNavHost() {
         ) {
             EppScreen(onVolver = volver, onGuardado = { nav.popBackStack("inicio", inclusive = false) })
         }
-        composable("cierre") { CierreScreen(vm = vm, onVolver = volver) }
+        composable("cierre") {
+            CierreScreen(
+                vm = vm,
+                onReportar = { id ->
+                    alertasVm.limpiarError()
+                    nav.navigate("reportar/$id")
+                },
+                onVolver = volver,
+            )
+        }
+        composable(
+            "reportar/{asistenciaId}",
+            arguments = listOf(navArgument("asistenciaId") { type = NavType.LongType }),
+        ) { entrada ->
+            val asistenciaId = entrada.arguments?.getLong("asistenciaId")
+            val filas by vm.cierre.collectAsState()
+            val error by alertasVm.error.collectAsState()
+            val fila = filas.firstOrNull { it.asistencia.id == asistenciaId }
+            if (fila == null) {
+                PantallaBase("Vista del trabajador", "Reportar disconformidad", volver) {
+                    Text("La asistencia aún no está disponible.")
+                }
+            } else {
+                val fecha = fila.asistencia.salidaReal?.toLocalDate() ?: fila.asistencia.fechaIngreso
+                ReporteDisconformidadScreen(
+                    registro = "${fila.trabajador.nombres} ${fila.trabajador.apellidos} · $fecha · ${fila.asistencia.obra}",
+                    onEnviar = { motivo, comentario ->
+                        alertasVm.reportar(fila.asistencia.id, motivo, comentario, volver)
+                    },
+                    onVolver = volver,
+                    mensajeError = error,
+                )
+            }
+        }
+        composable("excepciones") {
+            val excepciones by excepcionesVm.excepciones.collectAsState()
+            val error by excepcionesVm.error.collectAsState()
+            RegistroExcepcionesScreen(
+                interpretaciones = excepciones.map {
+                    InterpretacionExcepcionUi(
+                        it.id, it.persona, it.interpretacion.orEmpty(),
+                        if (it.estado == "APLICADA") EstadoInterpretacionUi.CONFIRMADA
+                        else EstadoInterpretacionUi.valueOf(it.estado),
+                    )
+                },
+                onInterpretar = excepcionesVm::interpretar,
+                onConfirmar = excepcionesVm::confirmar,
+                onDescartar = excepcionesVm::descartar,
+                onVolver = volver,
+                mensajeError = error,
+            )
+        }
+        composable("alertas") {
+            val alertas by alertasVm.alertas.collectAsState()
+            val error by alertasVm.error.collectAsState()
+            PanelAlertasScreen(
+                alertas = alertas.map { alerta ->
+                    FilaAlertaUi(
+                        alerta.id, alerta.persona, alerta.motivo, alerta.comentario, alerta.fecha, alerta.estado,
+                        alerta.historial.map { CambioAlertaUi(it.anterior, it.nuevo, it.responsable, it.fecha) },
+                    )
+                },
+                onCambiarEstado = alertasVm::cambiarEstado,
+                onVolver = volver,
+                mensajeError = error,
+            )
+        }
     }
     }
     if (barra) BarraTareo(ruta) { destino ->

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -36,7 +37,7 @@ private fun FilaCierre.estado(): String =
     if (trabajador.estado == EstadoRegistro.CONFIRMADO) "completo" else "provisional"
 
 @Composable
-fun CierreScreen(vm: TareoViewModel, onVolver: () -> Unit) {
+fun CierreScreen(vm: TareoViewModel, onReportar: (Long) -> Unit, onVolver: () -> Unit) {
     val ctx = LocalContext.current
     val filas by vm.cierre.collectAsState()
 
@@ -59,12 +60,21 @@ fun CierreScreen(vm: TareoViewModel, onVolver: () -> Unit) {
                             if (f.horas().isEmpty()) "Turno abierto" else "${f.horas()} h ordinarias",
                             style = MaterialTheme.typography.bodyMedium,
                         )
+                        f.asistencia.computo?.takeIf { it.extraMin > 0 }?.let { computo ->
+                            Text(
+                                "${computo.horasExtraDecimal.toPlainString()} h extra · ${computo.horasTotalDecimal.toPlainString()} h en total",
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
                         Text("Tardanza: ${f.tardanza().ifEmpty { "0" }} min", style = MaterialTheme.typography.bodySmall, color = TextoSecundario)
                     }
                     EstadoChip(
                         if (f.estado() == "completo") "Completo" else "Provisional",
                         if (f.estado() == "completo") VerdeAzulado else Provisional,
                     )
+                }
+                TextButton(onClick = { onReportar(f.asistencia.id) }) {
+                    Text("Reportar disconformidad")
                 }
             }
         }

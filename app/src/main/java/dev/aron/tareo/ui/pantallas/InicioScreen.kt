@@ -12,6 +12,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.AccountBox
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Icon
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
@@ -51,6 +53,8 @@ fun InicioScreen(
     onRegistro: () -> Unit,
     onCapturar: (Movimiento) -> Unit,
     onCierre: () -> Unit,
+    onAlertas: () -> Unit,
+    onExcepciones: () -> Unit,
 ) {
     val trabajadores by vm.trabajadores.collectAsState()
     val asistencias by vm.asistenciasHoy.collectAsState()
@@ -71,6 +75,10 @@ fun InicioScreen(
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Accion("Ingreso", Icons.AutoMirrored.Filled.ArrowForward, "Captura de ingreso", { onCapturar(Movimiento.INGRESO) }, Modifier.weight(1f))
             Accion("Salida", Icons.AutoMirrored.Filled.ExitToApp, "Captura de salida", { onCapturar(Movimiento.SALIDA) }, Modifier.weight(1f))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Accion("Excepciones", Icons.Filled.Edit, "Registro de excepciones", onExcepciones, Modifier.weight(1f))
+            Accion("Alertas", Icons.Filled.Info, "Panel de alertas y observaciones", onAlertas, Modifier.weight(1f))
         }
     }
 }
