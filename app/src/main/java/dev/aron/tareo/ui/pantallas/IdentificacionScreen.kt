@@ -54,7 +54,7 @@ fun IdentificacionScreen(
     val seleccionado by vm.seleccionado.collectAsState()
 
     PantallaBase(
-        kicker = if (movimiento == Movimiento.INGRESO) "Ingreso" else "Salida",
+        kicker = "Situación A · Personal registrado",
         titulo = "Identificación del personal",
         onVolver = onVolver,
         cta = {
