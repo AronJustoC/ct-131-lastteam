@@ -19,6 +19,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import dev.aron.tareo.domain.EstadoRegistro
+import dev.aron.tareo.domain.ExportadorCierreCsv
+import dev.aron.tareo.domain.FilaCierreCsv
 import dev.aron.tareo.ui.FilaCierre
 import dev.aron.tareo.ui.TareoViewModel
 import dev.aron.tareo.ui.componentes.BotonPrimario
@@ -29,6 +31,7 @@ import dev.aron.tareo.ui.theme.Provisional
 import dev.aron.tareo.ui.theme.TextoSecundario
 import dev.aron.tareo.ui.theme.VerdeAzulado
 import java.io.File
+import java.time.LocalDate
 
 private fun FilaCierre.horas(): String = asistencia.computo?.horasDecimal?.toPlainString() ?: ""
 private fun FilaCierre.tardanza(): String = asistencia.computo?.tardanzaMin?.toString() ?: ""
@@ -45,7 +48,7 @@ fun CierreScreen(vm: TareoViewModel, onVolver: () -> Unit) {
         titulo = "Jornada del ${vm.hoy}",
         onVolver = onVolver,
         cta = {
-            BotonPrimario("Exportar CSV", habilitado = filas.isNotEmpty(), onClick = { exportar(ctx, vm.hoy.toString(), filas) })
+            BotonPrimario("Exportar CSV", habilitado = filas.isNotEmpty(), onClick = { exportar(ctx, vm.hoy, filas) })
         },
     ) {
         if (filas.isEmpty()) Text("Aún no hay asistencias hoy", color = androidx.compose.ui.graphics.Color.White)
@@ -71,23 +74,13 @@ fun CierreScreen(vm: TareoViewModel, onVolver: () -> Unit) {
     }
 }
 
-private fun csv(s: String) = "\"" + s.replace("\"", "\"\"") + "\""
-
-private fun exportar(ctx: Context, fecha: String, filas: List<FilaCierre>) {
+private fun exportar(ctx: Context, fecha: LocalDate, filas: List<FilaCierre>) {
     val dir = File(ctx.cacheDir, "exportaciones").apply { mkdirs() }
-    val archivo = File(dir, "cierre-$fecha.csv")
-    val sb = StringBuilder("codigo,apellidos,nombres,obra,ingreso_real,salida_real,horas_ordinarias,tardanza_min,estado\n")
-    filas.forEach { f ->
-        val a = f.asistencia
-        sb.append(
-            listOf(
-                csv(f.trabajador.codigo), csv(f.trabajador.apellidos), csv(f.trabajador.nombres), csv(a.obra),
-                a.ingresoReal.toString(), a.salidaReal?.toString() ?: "",
-                f.horas(), f.tardanza(), f.estado(),
-            ).joinToString(","),
-        ).append('\n')
-    }
-    archivo.writeText(sb.toString())
+    val archivo = File(dir, ExportadorCierreCsv.nombreArchivo(fecha))
+    val contenido = ExportadorCierreCsv.generar(
+        filas.map { FilaCierreCsv(it.asistencia.fechaIngreso, it.trabajador, it.asistencia) },
+    )
+    archivo.writeText(contenido)
     val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", archivo)
     val envio = Intent(Intent.ACTION_SEND).apply {
         type = "text/csv"
