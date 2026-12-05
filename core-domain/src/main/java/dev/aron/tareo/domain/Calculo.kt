@@ -35,6 +35,12 @@ data class Jornada(
     }
 }
 
+data class AjusteJornada(
+    val tipo: TipoExcepcion,
+    val minutos: Int?,
+    val hora: LocalTime?,
+)
+
 /** Resultado del cómputo de un turno. La hora real nunca se modifica: solo se calcula el cómputo. */
 data class Computo(
     val programadoIngreso: LocalDateTime,
@@ -44,10 +50,16 @@ data class Computo(
     val tardanzaMin: Long,
     val refrigerioMin: Long,
     val ordinariosMin: Long,
+    val extraMin: Long = 0,
 ) {
     /** Horas decimales a dos decimales: 7 h 48 min = 7.80 (nunca 7.48). */
     val horasDecimal: BigDecimal
-        get() = BigDecimal.valueOf(ordinariosMin).divide(BigDecimal(60), 2, RoundingMode.HALF_UP)
+        get() = horas(ordinariosMin)
+
+    val horasExtraDecimal: BigDecimal get() = horas(extraMin)
+    val horasTotalDecimal: BigDecimal get() = horas(ordinariosMin + extraMin)
+
+    private fun horas(minutos: Long) = BigDecimal.valueOf(minutos).divide(BigDecimal(60), 2, RoundingMode.HALF_UP)
 }
 
 object Calculo {
@@ -66,13 +78,14 @@ object Calculo {
      * - Ingreso tarde fuera de tolerancia: se computa desde la hora real; la diferencia es tardanza.
      * - Salida dentro de la tolerancia antes del fin, o después del fin: se computa hasta la hora programada.
      * - Salida antes del fin fuera de tolerancia: se computa hasta la hora real.
-     * Las horas extra no se calculan aquí: se registran aparte.
+     * Los ajustes de la jornada se aplican al cómputo tras su confirmación.
      */
     fun calcular(
         jornada: Jornada,
         fechaIngreso: LocalDate,
         ingresoReal: LocalDateTime,
         salidaReal: LocalDateTime,
+        ajustes: List<AjusteJornada> = emptyList(),
     ): Computo {
         val progIngreso = LocalDateTime.of(fechaIngreso, jornada.inicio)
         val progSalida = if (jornada.fin.isBefore(jornada.inicio)) {
@@ -85,13 +98,24 @@ object Calculo {
         val computableIngreso = if (ingresoReal <= progIngreso + tol) progIngreso else ingresoReal
         val tardanza = if (ingresoReal > progIngreso + tol) Duration.between(progIngreso, ingresoReal).toMinutes() else 0L
 
-        val computableSalida = if (salidaReal >= progSalida - tol) progSalida else salidaReal
-
+        val salidaSinAjuste = if (salidaReal >= progSalida - tol) progSalida else salidaReal
+        val ajustesPorTipo = ajustes.associateBy { it.tipo }
+        val retiro = ajustesPorTipo[TipoExcepcion.RETIRO]?.hora?.let { hora ->
+            val dia = if (jornada.fin < jornada.inicio && hora < jornada.inicio) fechaIngreso.plusDays(1) else fechaIngreso
+            dia.atTime(hora)
+        }
+        val computableSalida = if (retiro == null) salidaSinAjuste else minOf(salidaSinAjuste, retiro)
         val bruto = Duration.between(computableIngreso, computableSalida).toMinutes().coerceAtLeast(0L)
-        val refrigerio = refrigerioEnTurno(jornada, fechaIngreso, computableIngreso, computableSalida)
-        val ordinarios = (bruto - refrigerio).coerceAtLeast(0L)
+        val refrigerioProgramado = refrigerioEnTurno(jornada, fechaIngreso, computableIngreso, computableSalida)
+        val refrigerio = (ajustesPorTipo[TipoExcepcion.REFRIGERIO]?.minutos?.toLong() ?: refrigerioProgramado)
+            .coerceIn(0L, bruto)
+        val ausencia = ajustesPorTipo[TipoExcepcion.AUSENCIA_PARCIAL]?.minutos?.toLong() ?: 0L
+        val ordinarios = (bruto - refrigerio - ausencia.coerceAtLeast(0L)).coerceAtLeast(0L)
+        val extra = ajustesPorTipo[TipoExcepcion.HORAS_EXTRA]?.minutos?.toLong()?.coerceAtLeast(0L) ?: 0L
 
-        return Computo(progIngreso, progSalida, computableIngreso, computableSalida, tardanza, refrigerio, ordinarios)
+        return Computo(
+            progIngreso, progSalida, computableIngreso, computableSalida, tardanza, refrigerio, ordinarios, extra,
+        )
     }
 
     /** Minutos de refrigerio que caen dentro del turno computado. */

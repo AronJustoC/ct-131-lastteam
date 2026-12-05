@@ -88,15 +88,27 @@ data class EppIncidentEntity(
             childColumns = ["trabajadorId"],
             onDelete = ForeignKey.RESTRICT,
         ),
+        ForeignKey(
+            entity = AttendanceEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["asistenciaId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
     ],
-    indices = [Index(value = ["trabajadorId", "fecha"])],
+    indices = [Index(value = ["trabajadorId", "fecha"]), Index("asistenciaId"), Index("fecha")],
 )
 data class ExceptionEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val trabajadorId: Long,
+    val trabajadorId: Long?,
     val fecha: LocalDate,
     val textoOriginal: String,
     val interpretacion: String?,
-    /** PENDIENTE | APLICADA | DESCARTADA. */
+    /** PROPUESTA | PENDIENTE | APLICADA | DESCARTADA. */
     @ColumnInfo(defaultValue = "PENDIENTE") val estado: String = "PENDIENTE",
+    val asistenciaId: Long? = null,
+    @ColumnInfo(defaultValue = "") val persona: String = "",
+    val creada: LocalDateTime? = null,
+    val tipo: String? = null,
+    val minutos: Int? = null,
+    val hora: String? = null,
 )

@@ -1,14 +1,17 @@
 package dev.aron.tareo.ui
 
+import android.graphics.Bitmap
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.aron.tareo.domain.Asistencia
 import dev.aron.tareo.domain.AsistenciaRepositorio
 import dev.aron.tareo.domain.Calculo
 import dev.aron.tareo.domain.ElementoEpp
 import dev.aron.tareo.domain.EppRepositorio
 import dev.aron.tareo.domain.EstadoEpp
+import dev.aron.tareo.BuildConfig
 import dev.aron.tareo.domain.Jornada
 import dev.aron.tareo.domain.Movimiento
 import dev.aron.tareo.domain.TipoDocumento
@@ -26,6 +29,8 @@ import dev.aron.tareo.domain.casos.RegistrarSalida
 import dev.aron.tareo.domain.casos.Resultado
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -35,11 +40,12 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.io.File
 import java.time.Clock
 import java.time.LocalDateTime
 import javax.inject.Inject
 
-/** Marcador de evidencia mientras no exista captura con cámara (issue #12). */
+/** Evidencia pendiente para el alta provisional sin una toma previa. */
 const val EVIDENCIA_PENDIENTE = "FOTO_PENDIENTE"
 
 private const val ERROR_GENERICO = "No se pudo completar la operación. Intenta de nuevo."
@@ -83,7 +89,12 @@ data class CapturaDatos(
     val real: LocalDateTime,
     val computable: LocalDateTime,
     val tardanzaMin: Long,
-    val comprobante: Comprobante,
+    val comprobante: String,
+    /** Comprobante con datos para enviar; se completa con la hora real al guardar. */
+    val envio: Comprobante? = null,
+    val responsable: String = "",
+    val foto: Bitmap? = null,
+    val fotoLista: Boolean = false,
     val guardando: Boolean = false,
     val error: String? = null,
     /** No nulo cuando el registro quedó guardado. */
@@ -99,11 +110,13 @@ class CapturaViewModel @Inject constructor(
 ) : ViewModel() {
     private val movimiento = Movimiento.valueOf(savedState.get<String>("movimiento") ?: Movimiento.INGRESO.name)
     private val trabajadorId: Long = savedState["trabajadorId"] ?: 0L
-    private val jornada = Jornada.DIURNA
+    private val jornada = if (BuildConfig.DEMO_MODE) Jornada.NOCTURNA_B else Jornada.DIURNA
     private val identificar = IdentificarTrabajador(trabajadores)
     private val registrarIngreso = RegistrarIngreso(asistencias)
     private val registrarSalida = RegistrarSalida(asistencias)
     private var identificacion: Identificacion? = null
+    private var asistenciaAbierta: Asistencia? = null
+    private var prepararEvidencia: (suspend (obra: String, responsable: String) -> File)? = null
 
     private val _estado = MutableStateFlow<UiEstado<CapturaDatos>>(UiEstado.Loading)
     val estado: StateFlow<UiEstado<CapturaDatos>> = _estado.asStateFlow()
@@ -122,6 +135,7 @@ class CapturaViewModel @Inject constructor(
                     if (movimiento == Movimiento.SALIDA && abierta == null) {
                         return@intentar UiEstado.Error("No hay un ingreso del mismo día para registrar la salida")
                     }
+                    asistenciaAbierta = abierta
                     val computo = if (abierta != null) {
                         Calculo.calcular(jornada, abierta.fechaIngreso, abierta.ingresoReal, real)
                     } else {
@@ -136,7 +150,8 @@ class CapturaViewModel @Inject constructor(
                             real = real,
                             computable = if (ingreso) computo.computableIngreso else computo.computableSalida,
                             tardanzaMin = computo.tardanzaMin,
-                            comprobante = Comprobante.para(t),
+                            comprobante = Comprobante.para(t).mensaje,
+                            envio = Comprobante.para(t),
                         ),
                     )
                 }
@@ -147,7 +162,42 @@ class CapturaViewModel @Inject constructor(
     private fun editar(f: (CapturaDatos) -> CapturaDatos) =
         _estado.update { if (it is UiEstado.Success) UiEstado.Success(f(it.datos)) else it }
 
-    fun cambiarObra(obra: String) = editar { if (it.obraEditable) it.copy(obra = obra, error = null) else it }
+    fun cambiarObra(obra: String) = editar {
+        if (it.obraEditable && !it.guardando) it.copy(obra = obra, error = null) else it
+    }
+
+    fun cambiarResponsable(responsable: String) = editar {
+        if (!it.guardando) it.copy(responsable = responsable, error = null) else it
+    }
+
+    internal fun horaDisparo(): LocalDateTime = LocalDateTime.now(reloj).withNano(0)
+
+    internal fun fijarCaptura(
+        horaReal: LocalDateTime,
+        imagen: Bitmap? = null,
+        preparar: suspend (obra: String, responsable: String) -> File,
+    ) {
+        val datos = (_estado.value as? UiEstado.Success)?.datos ?: return
+        if (datos.guardando || datos.asistenciaId != null) return
+        val abierta = asistenciaAbierta
+        val fecha = abierta?.fechaIngreso ?: Calculo.fechaJornadaPara(jornada, horaReal)
+        val computo = Calculo.calcular(jornada, fecha, abierta?.ingresoReal ?: horaReal,
+            if (abierta != null) horaReal else LocalDateTime.of(fecha, jornada.fin),
+        )
+        val ingreso = movimiento == Movimiento.INGRESO
+        prepararEvidencia = preparar
+        editar {
+            it.copy(
+                real = horaReal,
+                programada = if (ingreso) computo.programadoIngreso else computo.programadoSalida,
+                computable = if (ingreso) computo.computableIngreso else computo.computableSalida,
+                tardanzaMin = computo.tardanzaMin,
+                foto = imagen,
+                fotoLista = true,
+                error = null,
+            )
+        }
+    }
 
     fun guardar() {
         val d = (_estado.value as? UiEstado.Success)?.datos ?: return
@@ -155,27 +205,64 @@ class CapturaViewModel @Inject constructor(
         if (d.movimiento == Movimiento.INGRESO) {
             Validadores.textoRequerido(d.obra)?.let { m -> editar { it.copy(error = m) }; return }
         }
+        Validadores.textoRequerido(d.responsable)?.let {
+            editar { it.copy(error = "Ingresa el nombre del responsable de la captura") }
+            return
+        }
+        val preparar = prepararEvidencia
+        if (preparar == null) {
+            editar { it.copy(error = "Toma una foto individual antes de registrar la marca") }
+            return
+        }
         editar { it.copy(guardando = true, error = null) }
         viewModelScope.launch {
-            val r: Resultado<Pair<Long, Comprobante>> = try {
-                if (d.movimiento == Movimiento.INGRESO) {
-                    when (val x = registrarIngreso(identificacion, d.obra.trim(), d.real, jornada, EVIDENCIA_PENDIENTE)) {
-                        is Resultado.Ok -> Resultado.Ok(x.valor.asistenciaId to x.valor.comprobante)
-                        is Resultado.Fallo -> x
+            val r: Resultado<Long>? = withContext(NonCancellable) {
+                var archivo: File? = null
+                var confirmado = false
+                try {
+                    val evidencia = preparar(d.obra.trim(), d.responsable.trim())
+                    archivo = evidencia
+                    val resultado = if (d.movimiento == Movimiento.INGRESO) {
+                        when (val x = registrarIngreso(identificacion, d.obra.trim(), d.real, jornada, evidencia.name)) {
+                            is Resultado.Ok -> Resultado.Ok(x.valor.asistenciaId)
+                            is Resultado.Fallo -> x
+                        }
+                    } else {
+                        when (val x = registrarSalida(identificacion, d.real, jornada, evidencia.name)) {
+                            is Resultado.Ok -> Resultado.Ok(x.valor.asistenciaId)
+                            is Resultado.Fallo -> x
+                        }
                     }
-                } else {
-                    when (val x = registrarSalida(identificacion, d.real, jornada, EVIDENCIA_PENDIENTE)) {
-                        is Resultado.Ok -> Resultado.Ok(x.valor.asistenciaId to x.valor.comprobante)
-                        is Resultado.Fallo -> x
-                    }
+                    confirmado = resultado is Resultado.Ok
+                    resultado
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    null
+                } finally {
+                    if (!confirmado) archivo?.delete()
                 }
-            } catch (e: CancellationException) { throw e } catch (e: Exception) {
-                editar { it.copy(guardando = false, error = ERROR_GENERICO) }
-                return@launch
             }
             when (r) {
-                is Resultado.Ok -> editar { it.copy(guardando = false, asistenciaId = r.valor.first, comprobante = r.valor.second) }
+                is Resultado.Ok -> {
+                    prepararEvidencia = null
+                    val ingresoGuardado = d.movimiento == Movimiento.INGRESO
+                    editar {
+                        it.copy(
+                            guardando = false,
+                            asistenciaId = r.valor,
+                            foto = null,
+                            envio = Comprobante.generar(
+                                d.trabajador, d.obra.trim(),
+                                ingreso = if (ingresoGuardado) d.real else null,
+                                salida = if (ingresoGuardado) null else d.real,
+                                evidencia = "Foto registrada",
+                            ),
+                        )
+                    }
+                }
                 is Resultado.Fallo -> editar { it.copy(guardando = false, error = r.error.mensaje) }
+                null -> editar { it.copy(guardando = false, error = ERROR_GENERICO) }
             }
         }
     }
@@ -214,7 +301,11 @@ class ProvisionalViewModel @Inject constructor(
         _estado.value = UiEstado.Success(d.copy(guardando = true, error = null))
         viewModelScope.launch {
             val nuevo = try {
-                when (val r = crear(d.tipo, d.documento, d.obra.trim(), LocalDateTime.now(reloj), d.nombres, evidencia = EVIDENCIA_PENDIENTE)) {
+                val jornada = if (BuildConfig.DEMO_MODE) Jornada.NOCTURNA_B else Jornada.DIURNA
+                when (val r = crear(
+                    d.tipo, d.documento, d.obra.trim(), LocalDateTime.now(reloj),
+                    d.nombres, jornada, EVIDENCIA_PENDIENTE,
+                )) {
                     is Resultado.Ok -> d.copy(guardando = false, asistenciaId = r.valor.ingreso.asistenciaId)
                     is Resultado.Fallo -> d.copy(guardando = false, error = r.error.mensaje)
                 }

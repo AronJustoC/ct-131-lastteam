@@ -1,6 +1,7 @@
 package dev.aron.tareo.ui
 
 import androidx.lifecycle.SavedStateHandle
+import dev.aron.tareo.BuildConfig
 import dev.aron.tareo.domain.Asistencia
 import dev.aron.tareo.domain.AsistenciaRepositorio
 import dev.aron.tareo.domain.ElementoEpp
@@ -28,6 +29,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.io.File
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -85,10 +87,11 @@ class FlujoAsistenciaViewModelsTest {
         override suspend fun porAsistencia(asistenciaId: Long) = datos.filter { it.asistenciaId == asistenciaId }
     }
 
-    // 07:34 del 05/12/2026: dentro de la tolerancia, computable = 07:30.
-    private val reloj = Clock.fixed(
-        LocalDateTime.of(2026, 12, 5, 7, 34, 12).atZone(ZoneId.systemDefault()).toInstant(), ZoneId.systemDefault(),
-    )
+    private val jornadaPrueba = if (BuildConfig.DEMO_MODE) Jornada.NOCTURNA_B else Jornada.DIURNA
+    private val ingresoProgramado = LocalDate.of(2026, 12, 5).atTime(jornadaPrueba.inicio)
+    private val ingresoReal = ingresoProgramado.plusMinutes(4).plusSeconds(12)
+    private val zona = ZoneId.systemDefault()
+    private val reloj = Clock.fixed(ingresoReal.atZone(zona).toInstant(), zona)
 
     @Test fun flujoIngresoManualHastaEpp() = runTest(UnconfinedTestDispatcher()) {
         val trabajadores = FakeTrabajadores(mutableListOf(prueba))
@@ -106,17 +109,33 @@ class FlujoAsistenciaViewModelsTest {
             trabajadores, asistencias, reloj,
         )
         val d = (captura.estado.value as UiEstado.Success).datos
-        assertEquals(LocalDateTime.of(2026, 12, 5, 7, 30), d.computable)
-        assertEquals(LocalDateTime.of(2026, 12, 5, 7, 34, 12), d.real)
+        assertEquals(ingresoProgramado, d.computable)
+        assertEquals(ingresoReal, d.real)
 
         captura.guardar() // sin obra: la validación del dominio lo rechaza
         assertNotNull((captura.estado.value as UiEstado.Success).datos.error)
         assertTrue(asistencias.datos.isEmpty())
 
         captura.cambiarObra("Obra de prueba")
+        captura.cambiarResponsable("Responsable de prueba")
         captura.guardar()
+        assertNotNull((captura.estado.value as UiEstado.Success).datos.error)
+        assertTrue(asistencias.datos.isEmpty())
+
+        val evidencia = File.createTempFile("ev-demo-", ".jpg")
+        try {
+            captura.fijarCaptura(captura.horaDisparo()) { obra, responsable ->
+                assertEquals("Obra de prueba", obra)
+                assertEquals("Responsable de prueba", responsable)
+                evidencia
+            }
+            captura.guardar()
+            assertEquals(evidencia.name, asistencias.datos.single().evidenciaIngreso)
+            assertEquals(captura.horaDisparo(), asistencias.datos.single().ingresoReal)
+        } finally {
+            evidencia.delete()
+        }
         val id = (captura.estado.value as UiEstado.Success).datos.asistenciaId!!
-        assertEquals(EVIDENCIA_PENDIENTE, asistencias.datos.single().evidenciaIngreso)
 
         val vmEpp = EppViewModel(SavedStateHandle(mapOf("asistenciaId" to id)), trabajadores, asistencias, epp)
         val e = (vmEpp.estado.value as UiEstado.Success).datos
