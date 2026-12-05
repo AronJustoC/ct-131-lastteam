@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import dev.aron.tareo.domain.EstadoRegistro
 import dev.aron.tareo.domain.ExportadorCierreCsv
+import dev.aron.tareo.domain.ExportadorCierreXlsx
 import dev.aron.tareo.domain.FilaCierreCsv
 import dev.aron.tareo.ui.FilaCierre
 import dev.aron.tareo.ui.TareoViewModel
@@ -49,7 +50,10 @@ fun CierreScreen(vm: TareoViewModel, onReportar: (Long) -> Unit, onVolver: () ->
         titulo = "Jornada del ${vm.hoy}",
         onVolver = onVolver,
         cta = {
-            BotonPrimario("Exportar CSV", habilitado = filas.isNotEmpty(), onClick = { exportar(ctx, vm.hoy, filas) })
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                BotonPrimario("Exportar CSV", habilitado = filas.isNotEmpty(), onClick = { exportar(ctx, vm.hoy, filas) })
+                BotonPrimario("Exportar Excel", habilitado = filas.isNotEmpty(), onClick = { exportarXlsx(ctx, vm.hoy, filas) })
+            }
         },
     ) {
         if (filas.isEmpty()) Text("Aún no hay asistencias hoy", color = androidx.compose.ui.graphics.Color.White)
@@ -98,4 +102,21 @@ private fun exportar(ctx: Context, fecha: LocalDate, filas: List<FilaCierre>) {
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
     ctx.startActivity(Intent.createChooser(envio, "Exportar CSV"))
+}
+
+private fun exportarXlsx(ctx: Context, fecha: LocalDate, filas: List<FilaCierre>) {
+    val dir = File(ctx.cacheDir, "exportaciones").apply { mkdirs() }
+    val archivo = File(dir, ExportadorCierreXlsx.nombreArchivo(fecha))
+    archivo.writeBytes(
+        ExportadorCierreXlsx.generar(
+            filas.map { FilaCierreCsv(it.asistencia.fechaIngreso, it.trabajador, it.asistencia) },
+        ),
+    )
+    val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", archivo)
+    val envio = Intent(Intent.ACTION_SEND).apply {
+        type = ExportadorCierreXlsx.MIME
+        putExtra(Intent.EXTRA_STREAM, uri)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    ctx.startActivity(Intent.createChooser(envio, "Exportar Excel"))
 }
