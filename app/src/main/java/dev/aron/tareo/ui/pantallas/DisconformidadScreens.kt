@@ -168,7 +168,7 @@ fun PanelAlertasScreen(
                     if (alerta.comentario.isNotBlank()) Text(alerta.comentario, color = TextoSecundario, style = MaterialTheme.typography.bodySmall)
                     Text(if (alertaSeleccionada == alerta.id) "Seleccionada" else "Ver trazabilidad y actualizar", color = NavyPrimary, style = MaterialTheme.typography.labelSmall)
                 }
-                onRevisar?.let { r -> TextButton(onClick = { r(alerta.id) }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Revisar incidencia") } }
+                onRevisar?.let { r -> BotonSecundario("Revisar incidencia", onClick = { r(alerta.id) }) }
             }
         }
         Text("Las correcciones quedan con trazabilidad; la hora original se conserva.", color = TextoSecundario, style = MaterialTheme.typography.bodySmall)
@@ -201,7 +201,7 @@ fun PanelAlertasScreen(
                 }
                 CampoConEtiqueta("Responsable de la revisión", responsable, { responsable = it }, null)
                 if (errorConfirmacion) Text("Selecciona un estado y registra al responsable.", color = Error, style = MaterialTheme.typography.bodySmall)
-                BotonSecundario("Confirmar cambio de estado", onClick = {
+                BotonPrimario("Confirmar cambio de estado", onClick = {
                     val destino = estadoNuevo
                     if (destino == null || responsable.isBlank()) errorConfirmacion = true
                     else {

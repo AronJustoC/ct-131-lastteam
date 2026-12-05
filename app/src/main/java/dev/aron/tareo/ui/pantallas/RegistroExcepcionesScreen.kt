@@ -38,6 +38,7 @@ import dev.aron.tareo.ui.componentes.TarjetaInfo
 import dev.aron.tareo.ui.theme.Error
 import dev.aron.tareo.ui.theme.NavyPrimary
 import dev.aron.tareo.ui.theme.Provisional
+import dev.aron.tareo.ui.theme.RadioCampo
 import dev.aron.tareo.ui.theme.TextoSecundario
 import dev.aron.tareo.ui.theme.VerdeAzulado
 
@@ -163,7 +164,7 @@ fun RegistroExcepcionesScreen(
             minLines = 4,
             label = { Text("Texto dictado") },
             placeholder = { Text("Ej.: Luis tuvo solamente treinta minutos de refrigerio") },
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(RadioCampo),
         )
         BotonSecundario(
             texto = if (dictando) "Escuchando…" else "Dictar",
@@ -205,7 +206,7 @@ fun RegistroExcepcionesScreen(
                         Spacer(Modifier.height(12.dp))
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             if (item.estado == EstadoInterpretacionUi.PROPUESTA) {
-                                BotonPrimario("Confirmar", onClick = { onConfirmar(item.id) }, modifier = Modifier.weight(1f))
+                                BotonSecundario("Confirmar", onClick = { onConfirmar(item.id) }, modifier = Modifier.weight(1f))
                             }
                             BotonSecundario("Descartar", onClick = { onDescartar(item.id) }, modifier = Modifier.weight(1f))
                         }
