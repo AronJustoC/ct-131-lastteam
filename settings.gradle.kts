@@ -12,4 +12,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "tareo-en-obra"
-include(":app")
+include(":app", ":core-domain", ":core-data", ":core-ui")
