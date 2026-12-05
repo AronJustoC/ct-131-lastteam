@@ -36,7 +36,7 @@ import dev.aron.tareo.ui.theme.TextoSecundario
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
-private val FECHA_ALERTA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
+internal val FECHA_ALERTA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
 /** Modelo de presentación; conserva dominio separado de los controles de la pantalla. */
 data class CambioAlertaUi(
     val anterior: EstadoAlerta,
@@ -104,6 +104,7 @@ fun PanelAlertasScreen(
     onCambiarEstado: (Long, EstadoAlerta, String) -> Unit,
     onVolver: () -> Unit,
     mensajeError: String? = null,
+    onRevisar: ((Long) -> Unit)? = null,
 ) {
     var filtroEstado by remember { mutableStateOf<EstadoAlerta?>(null) }
     var alertaSeleccionada by remember { mutableStateOf<Long?>(null) }
@@ -156,6 +157,7 @@ fun PanelAlertasScreen(
                     if (alerta.comentario.isNotBlank()) Text(alerta.comentario, color = TextoSecundario, style = MaterialTheme.typography.bodySmall)
                     Text(if (alertaSeleccionada == alerta.id) "Seleccionada" else "Ver trazabilidad y actualizar", color = NavyPrimary, style = MaterialTheme.typography.labelSmall)
                 }
+                onRevisar?.let { r -> TextButton(onClick = { r(alerta.id) }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Revisar incidencia") } }
             }
         }
         if (seleccionada != null) {
