@@ -1,6 +1,21 @@
 package dev.aron.tareo.ui.pantallas
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.filled.AccountBox
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.Icon
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import dev.aron.tareo.ui.theme.RadioTarjeta
@@ -49,18 +64,26 @@ fun InicioScreen(
             if (provisionales > 0) EstadoChip("$provisionales provisionales", Provisional)
             if (abiertas > 0) EstadoChip("$abiertas en obra", Observado)
         }
-        Accion("Registro de personal", "Alta de trabajadores y su información laboral", onRegistro)
-        Accion("Capturar asistencia — ingreso", "Foto y hora real de llegada", { onCapturar(Movimiento.INGRESO) })
-        Accion("Capturar asistencia — salida", "Foto y hora real de salida", { onCapturar(Movimiento.SALIDA) })
-        Accion("Cierre y consolidación de jornada", "Horas del día y exportación a CSV", onCierre)
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Accion("Personal", Icons.Filled.AccountBox, "Registro de personal", onRegistro, Modifier.weight(1f))
+            Accion("Cierre", Icons.Filled.Lock, "Cierre de jornada", onCierre, Modifier.weight(1f))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Accion("Ingreso", Icons.AutoMirrored.Filled.ArrowForward, "Captura de ingreso", { onCapturar(Movimiento.INGRESO) }, Modifier.weight(1f))
+            Accion("Salida", Icons.AutoMirrored.Filled.ExitToApp, "Captura de salida", { onCapturar(Movimiento.SALIDA) }, Modifier.weight(1f))
+        }
     }
 }
 
 @Composable
-private fun Accion(titulo: String, detalle: String, onClick: () -> Unit) {
-    TarjetaInfo(modifier = Modifier.clip(RoundedCornerShape(RadioTarjeta)).clickable(onClick = onClick)) {
-        Text(titulo, style = MaterialTheme.typography.titleMedium, color = NavyPrimary, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(4.dp))
-        Text(detalle, style = MaterialTheme.typography.bodyMedium, color = TextoSecundario)
+private fun Accion(etiqueta: String, icono: ImageVector, descripcion: String, onClick: () -> Unit, modifier: Modifier) {
+    TarjetaInfo(modifier = modifier.clip(RoundedCornerShape(RadioTarjeta)).clickable(onClick = onClick)) {
+        Column(Modifier.fillMaxWidth().heightIn(min = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.size(64.dp).clip(CircleShape).background(VerdeAzulado), contentAlignment = Alignment.Center) {
+                Icon(icono, contentDescription = descripcion, tint = Color.White, modifier = Modifier.size(34.dp))
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(etiqueta, style = MaterialTheme.typography.titleMedium, color = NavyPrimary, fontWeight = FontWeight.Bold)
+        }
     }
 }
