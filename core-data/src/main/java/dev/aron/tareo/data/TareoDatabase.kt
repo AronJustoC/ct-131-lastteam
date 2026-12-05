@@ -13,4 +13,5 @@ import androidx.room.TypeConverters
 abstract class TareoDatabase : RoomDatabase() {
     abstract fun workerDao(): WorkerDao
     abstract fun attendanceDao(): AttendanceDao
+    abstract fun eppDao(): EppDao
 }

@@ -9,9 +9,15 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import dev.aron.tareo.data.AttendanceRepository
 import dev.aron.tareo.data.MIGRATION_2_3
+import dev.aron.tareo.data.RoomAsistenciaRepositorio
+import dev.aron.tareo.data.RoomEppRepositorio
+import dev.aron.tareo.data.RoomTrabajadorRepositorio
 import dev.aron.tareo.data.RoomWorkerRepository
 import dev.aron.tareo.data.TareoDatabase
 import dev.aron.tareo.data.WorkerRepository
+import dev.aron.tareo.domain.AsistenciaRepositorio
+import dev.aron.tareo.domain.EppRepositorio
+import dev.aron.tareo.domain.TrabajadorRepositorio
 import javax.inject.Singleton
 
 @Module
@@ -29,4 +35,14 @@ object DataModule {
 
     @Provides @Singleton
     fun attendanceRepository(db: TareoDatabase): AttendanceRepository = AttendanceRepository(db.attendanceDao())
+
+    @Provides @Singleton
+    fun trabajadorRepositorio(repo: WorkerRepository): TrabajadorRepositorio = RoomTrabajadorRepositorio(repo)
+
+    @Provides @Singleton
+    fun asistenciaRepositorio(repo: AttendanceRepository, db: TareoDatabase): AsistenciaRepositorio =
+        RoomAsistenciaRepositorio(repo, db.attendanceDao())
+
+    @Provides @Singleton
+    fun eppRepositorio(db: TareoDatabase): EppRepositorio = RoomEppRepositorio(db.eppDao())
 }

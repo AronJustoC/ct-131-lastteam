@@ -41,6 +41,12 @@ interface AttendanceDao {
     @Query("SELECT * FROM asistencias WHERE fechaIngreso = :fecha ORDER BY ingresoReal")
     fun getByFecha(fecha: LocalDate): Flow<List<AttendanceEntity>>
 
+    @Query("SELECT * FROM asistencias WHERE id = :id")
+    suspend fun getById(id: Long): AttendanceEntity?
+
+    @Query("SELECT * FROM asistencias WHERE fechaIngreso = :fecha ORDER BY ingresoReal")
+    suspend fun getByFechaOnce(fecha: LocalDate): List<AttendanceEntity>
+
     /** Turno sin salida registrada. */
     @Query(
         "SELECT * FROM asistencias WHERE trabajadorId = :trabajadorId AND salidaReal IS NULL " +
@@ -53,4 +59,13 @@ interface AttendanceDao {
             "AND fechaIngreso BETWEEN :desde AND :hasta ORDER BY fechaIngreso",
     )
     suspend fun getByTrabajadorEntre(trabajadorId: Long, desde: LocalDate, hasta: LocalDate): List<AttendanceEntity>
+}
+
+@Dao
+interface EppDao {
+    @Insert
+    suspend fun insertAll(items: List<EppIncidentEntity>)
+
+    @Query("SELECT * FROM incidencias_epp WHERE asistenciaId = :asistenciaId")
+    suspend fun porAsistencia(asistenciaId: Long): List<EppIncidentEntity>
 }
