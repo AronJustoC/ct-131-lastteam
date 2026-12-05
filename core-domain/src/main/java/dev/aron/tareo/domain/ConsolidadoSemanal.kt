@@ -6,10 +6,10 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
 
-/** Resumen de un trabajador en una semana (lunes a domingo). Los minutos se convierten a decimal solo al final. */
+/** Resumen de un trabajador en una semana (lunes a sábado). Los minutos se convierten a decimal solo al final. */
 data class FilaConsolidado(
     val trabajador: Trabajador,
-    /** Minutos ordinarios por día (7 posiciones, lunes primero). Null = sin turno cerrado ese día. */
+    /** Minutos ordinarios por día (6 posiciones, lunes primero). Null = sin turno cerrado ese día. */
     val ordinariosPorDia: List<Long?>,
     val diasTrabajados: Int,
     val ordinariosMin: Long,
@@ -25,13 +25,13 @@ object ConsolidadoSemanal {
 
     fun lunesDe(fecha: LocalDate): LocalDate = fecha.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
 
-    /** Turnos abiertos (sin cómputo) no cuentan: no tienen dato, no se inventan. */
+    /** El domingo queda fuera del consolidado. Turnos abiertos (sin cómputo) no cuentan: no tienen dato, no se inventan. */
     fun agregar(
         lunes: LocalDate,
         datos: List<Pair<Trabajador, List<Asistencia>>>,
     ): List<FilaConsolidado> = datos.map { (t, asistencias) ->
-        val cerradas = asistencias.filter { it.computo != null && !it.fechaIngreso.isBefore(lunes) && it.fechaIngreso < lunes.plusDays(7) }
-        val porDia = MutableList<Long?>(7) { null }
+        val cerradas = asistencias.filter { it.computo != null && !it.fechaIngreso.isBefore(lunes) && it.fechaIngreso < lunes.plusDays(6) }
+        val porDia = MutableList<Long?>(6) { null }
         cerradas.forEach { a ->
             val i = a.fechaIngreso.dayOfWeek.value - 1
             porDia[i] = (porDia[i] ?: 0L) + a.computo!!.ordinariosMin
