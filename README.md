@@ -147,15 +147,17 @@ Equipo ConstruThon 2026. No se publican nombres ni datos personales.
 
 ## 7. Demo
 
-▶️ [Demo HTML interactiva (artifact)](https://claude.ai/artifact/PNWfj91rrtnkX2YPjWxNq2) · [copia local](docs/demo/index.html)
+▶️ [Diseño completo en Claude Design](https://claude.ai/artifact/MQGdWt9DiLSFT2zED7bXrD#page-dcb81aee8d83) · [Demo HTML](https://claude.ai/artifact/PNWfj91rrtnkX2YPjWxNq2) · [copia local](docs/demo/index.html)
 
-| | |
-|---|---|
-| ![Inicio](docs/img/01-inicio.png) | ![Personal](docs/img/02-personal.png) |
-| **Inicio**: accesos a Personal, Ingreso y Cierre | **Personal**: lista vacía de trabajadores |
-| ![Personal lleno](docs/img/03-personal-llenado.png) | ![Ingreso](docs/img/05-ingreso.png) |
-| **Personal**: trabajadores ficticios cargados | **Ingreso**: pantalla de identificación |
-| ![Búsqueda](docs/img/06-ingreso-busqueda.png) | ![Captura](docs/img/07-captura.png) |
-| **Búsqueda**: se filtra al trabajador | **Captura**: foto como evidencia |
-| ![Tras captura](docs/img/08-tras-captura.png) | |
-| **Tras captura**: ingreso registrado | |
+Pantallas del diseño (fuente: canvas de Claude Design):
+
+| Registro e identificación | Ingreso y captura | Provisional, EPP y salida |
+|---|---|---|
+| ![Registro personal](docs/img/diseno/01-registro-personal.png) | ![Captura ingreso](docs/img/diseno/03-captura-ingreso.png) | ![Registro provisional](docs/img/diseno/05-registro-provisional.png) |
+| **Registro personal**: paso 1 de 2, fotos de referencia | **Captura de ingreso**: hora programada vs real | **Registro provisional**: trabajador no registrado |
+| ![Información laboral](docs/img/diseno/02-informacion-laboral.png) | ![Captura salida](docs/img/diseno/07-captura-salida.png) | ![Verificación EPP](docs/img/diseno/06-verificacion-epp.png) |
+| **Información laboral**: especialidad y rango | **Captura de salida**: cierre del turno | **Verificación EPP**: estados por ítem |
+| ![Identificación](docs/img/diseno/04-confirmar-identidad.png) | ![Dictado](docs/img/diseno/08-dictado-turno.png) | ![Cierre](docs/img/diseno/09-cierre-jornada.png) |
+| **Identificación**: sugerencia por foto con porcentaje | **Dictado**: excepciones por voz | **Cierre**: horas decimales por persona |
+| ![Comprobante](docs/img/diseno/10-comprobante-whatsapp.png) | ![Disconformidad](docs/img/diseno/11-reporte-disconformidad.png) | ![Alertas](docs/img/diseno/12-panel-alertas.png) |
+| **Comprobante**: envío por WhatsApp o correo | **Disconformidad**: motivo y comentario | **Alertas**: panel del encargado |
