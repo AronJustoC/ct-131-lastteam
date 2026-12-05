@@ -1,6 +1,24 @@
 package dev.aron.tareo.ui.navegacion
 
+import android.provider.Settings
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.navigation.compose.currentBackStackEntryAsState
+import dev.aron.tareo.ui.theme.NavyPrimary
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -21,7 +39,21 @@ fun TareoNavHost() {
     val vm: TareoViewModel = hiltViewModel()
     val volver: () -> Unit = { nav.popBackStack() }
 
-    NavHost(navController = nav, startDestination = "inicio") {
+    val ruta = nav.currentBackStackEntryAsState().value?.destination?.route
+    val barra = ruta != null && !ruta.startsWith("informacionLaboral")
+    val ctx = LocalContext.current
+    // Reducción de movimiento: si el usuario puso la escala de animaciones en 0, sin transición.
+    val animar = Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f
+    val entra = if (animar) fadeIn(tween(220)) + slideInHorizontally(tween(220)) { it / 10 } else EnterTransition.None
+    val sale = if (animar) fadeOut(tween(150)) else ExitTransition.None
+
+    Column(Modifier.fillMaxSize().background(NavyPrimary)) {
+    Box(Modifier.weight(1f).then(if (barra) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)) {
+    NavHost(
+        navController = nav, startDestination = "inicio",
+        enterTransition = { entra }, exitTransition = { sale },
+        popEnterTransition = { entra }, popExitTransition = { sale },
+    ) {
         composable("inicio") {
             InicioScreen(
                 vm = vm,
@@ -58,5 +90,10 @@ fun TareoNavHost() {
             CapturarAsistenciaScreen(vm = vm, movimiento = mov, onVolver = volver)
         }
         composable("cierre") { CierreScreen(vm = vm, onVolver = volver) }
+    }
+    }
+    if (barra) BarraTareo(ruta) { destino ->
+        nav.navigate(destino) { popUpTo("inicio"); launchSingleTop = true }
+    }
     }
 }
