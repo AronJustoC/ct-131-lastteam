@@ -42,7 +42,7 @@ import dev.aron.tareo.ui.TareoViewModel
 import dev.aron.tareo.ui.componentes.EstadoChip
 import dev.aron.tareo.ui.componentes.TarjetaInfo
 import dev.aron.tareo.ui.theme.Blanco
-import dev.aron.tareo.ui.theme.NavyPrimary
+import dev.aron.tareo.ui.theme.Tinta
 import dev.aron.tareo.ui.theme.Observado
 import dev.aron.tareo.ui.theme.Provisional
 import dev.aron.tareo.ui.theme.TextoSecundario
@@ -97,7 +97,7 @@ private fun Accion(etiqueta: String, icono: ImageVector, descripcion: String, on
                 Icon(icono, contentDescription = descripcion, tint = Blanco, modifier = Modifier.size(34.dp))
             }
             Spacer(Modifier.height(10.dp))
-            Text(etiqueta, style = MaterialTheme.typography.titleMedium, color = NavyPrimary, fontWeight = FontWeight.Bold)
+            Text(etiqueta, style = MaterialTheme.typography.titleMedium, color = Tinta, fontWeight = FontWeight.Bold)
         }
     }
 }

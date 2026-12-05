@@ -16,9 +16,9 @@ import dev.aron.tareo.ui.ConfiguracionJornadaViewModel
 import dev.aron.tareo.ui.componentes.BotonPrimario
 import dev.aron.tareo.ui.componentes.CampoConEtiqueta
 import dev.aron.tareo.ui.componentes.TarjetaInfo
-import dev.aron.tareo.ui.theme.Blanco
+import dev.aron.tareo.ui.theme.TextoSecundario
 import dev.aron.tareo.ui.theme.Error
-import dev.aron.tareo.ui.theme.NavyPrimary
+import dev.aron.tareo.ui.theme.Tinta
 import dev.aron.tareo.ui.theme.VerdeAzulado
 import java.util.Locale
 
@@ -55,10 +55,10 @@ fun ConfiguracionJornadaScreen(
         }
         TarjetaInfo {
             val total = if (r.minutosSemanales > 0) String.format(Locale.US, "%.1f h", r.horasSemanales) else "—"
-            Text("Total semanal: $total de 48.0 h", style = MaterialTheme.typography.titleMedium, color = NavyPrimary, fontWeight = FontWeight.Bold)
+            Text("Total semanal: $total de 48.0 h", style = MaterialTheme.typography.titleMedium, color = Tinta, fontWeight = FontWeight.Bold)
             r.mensaje?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Error, modifier = Modifier.padding(top = 4.dp)) }
         }
-        Text("Todo configurable por obra.", style = MaterialTheme.typography.bodySmall, color = Blanco)
+        Text("Todo configurable por obra.", style = MaterialTheme.typography.bodySmall, color = TextoSecundario)
     }
 }
 

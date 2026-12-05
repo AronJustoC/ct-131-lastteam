@@ -24,9 +24,8 @@ import dev.aron.tareo.ui.componentes.EstadoChip
 import dev.aron.tareo.ui.theme.Provisional
 import dev.aron.tareo.ui.TareoViewModel
 import dev.aron.tareo.ui.componentes.TarjetaInfo
-import dev.aron.tareo.ui.theme.Blanco
 import dev.aron.tareo.ui.theme.Borde
-import dev.aron.tareo.ui.theme.NavyPrimary
+import dev.aron.tareo.ui.theme.Tinta
 import dev.aron.tareo.ui.theme.TextoSecundario
 import dev.aron.tareo.ui.theme.VerdeAzulado
 import java.time.LocalDate
@@ -34,7 +33,7 @@ import java.time.LocalDate
 private val DIAS = listOf("Lun", "Mar", "Mié", "Jue", "Vie", "Sáb")
 
 @Composable
-private fun Celda(texto: String, modifier: Modifier, negrita: Boolean = false, color: androidx.compose.ui.graphics.Color = NavyPrimary) =
+private fun Celda(texto: String, modifier: Modifier, negrita: Boolean = false, color: androidx.compose.ui.graphics.Color = Tinta) =
     Text(texto, modifier, color = color, fontSize = 11.sp, fontWeight = if (negrita) FontWeight.ExtraBold else FontWeight.Normal, textAlign = TextAlign.End, maxLines = 1)
 
 @Composable
@@ -42,7 +41,7 @@ private fun Conversion(entrada: String, valor: String, nota: String? = null) =
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(entrada, color = TextoSecundario, style = MaterialTheme.typography.bodySmall)
         Text(
-            if (nota == null) valor else "$valor $nota", color = NavyPrimary,
+            if (nota == null) valor else "$valor $nota", color = Tinta,
             style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold,
         )
     }
@@ -59,7 +58,7 @@ fun ConsolidadoScreen(vm: TareoViewModel, onVolver: () -> Unit) {
         onVolver = onVolver,
     ) {
         val filas = datos?.second.orEmpty()
-        if (filas.isEmpty()) Text("Sin trabajadores registrados", color = Blanco)
+        if (filas.isEmpty()) Text("Sin trabajadores registrados", color = TextoSecundario)
         TarjetaInfo {
             Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Trabajador", Modifier.weight(2.2f), color = TextoSecundario, fontSize = 10.sp, fontWeight = FontWeight.Bold)
@@ -70,7 +69,7 @@ fun ConsolidadoScreen(vm: TareoViewModel, onVolver: () -> Unit) {
                 HorizontalDivider(color = Borde)
                 Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(2.2f)) {
-                        Text("${f.trabajador.nombres} ${f.trabajador.apellidos}", color = NavyPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("${f.trabajador.nombres} ${f.trabajador.apellidos}", color = Tinta, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         if (f.trabajador.estado != EstadoRegistro.CONFIRMADO) EstadoChip("Provisional", Provisional)
                     }
                     DIAS.indices.forEach { d -> Celda(f.decimalDia(d)?.toPlainString() ?: "—", Modifier.weight(1f)) }

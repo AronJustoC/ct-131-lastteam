@@ -28,11 +28,11 @@ import dev.aron.tareo.domain.FilaCierreCsv
 import dev.aron.tareo.ui.FilaCierre
 import dev.aron.tareo.ui.TareoViewModel
 import dev.aron.tareo.ui.componentes.BotonPrimario
+import dev.aron.tareo.ui.componentes.BotonSecundario
 import dev.aron.tareo.ui.componentes.EstadoChip
 import dev.aron.tareo.ui.componentes.TarjetaInfo
-import dev.aron.tareo.ui.theme.Blanco
 import dev.aron.tareo.ui.theme.Borde
-import dev.aron.tareo.ui.theme.NavyPrimary
+import dev.aron.tareo.ui.theme.Tinta
 import dev.aron.tareo.ui.theme.Provisional
 import dev.aron.tareo.ui.theme.TextoSecundario
 import dev.aron.tareo.ui.theme.VerdeAzulado
@@ -56,16 +56,14 @@ fun CierreScreen(vm: TareoViewModel, onReportar: (Long) -> Unit, onConsolidado: 
         cta = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 BotonPrimario("Exportar CSV", habilitado = filas.isNotEmpty(), onClick = { exportar(ctx, vm.hoy, filas) })
-                BotonPrimario("Exportar Excel", habilitado = filas.isNotEmpty(), onClick = { exportarXlsx(ctx, vm.hoy, filas) })
-                TextButton(onClick = onConsolidado, modifier = Modifier.fillMaxWidth()) {
-                    Text("Ver consolidado semanal", color = Blanco)
-                }
+                BotonSecundario("Exportar Excel", habilitado = filas.isNotEmpty(), onClick = { exportarXlsx(ctx, vm.hoy, filas) })
+                BotonSecundario("Ver consolidado semanal", onClick = onConsolidado, modifier = Modifier.fillMaxWidth())
             }
         },
     ) {
-        if (filas.isEmpty()) Text("Aún no hay asistencias hoy", color = Blanco)
+        if (filas.isEmpty()) Text("Aún no hay asistencias hoy", color = TextoSecundario)
         if (filas.isNotEmpty()) {
-            Text("Resumen por persona · horas decimales", color = Blanco, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+            Text("Resumen por persona · horas decimales", color = TextoSecundario, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
         }
         TarjetaInfo {
             filas.forEachIndexed { i, f ->
@@ -74,7 +72,7 @@ fun CierreScreen(vm: TareoViewModel, onReportar: (Long) -> Unit, onConsolidado: 
                 val completo = f.estado() == "completo"
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("${f.trabajador.nombres} ${f.trabajador.apellidos}", color = NavyPrimary, fontWeight = FontWeight.Bold)
+                        Text("${f.trabajador.nombres} ${f.trabajador.apellidos}", color = Tinta, fontWeight = FontWeight.Bold)
                         EstadoChip(
                             if (completo) "Registro completo" else "Registro pendiente de completar",
                             if (completo) VerdeAzulado else Provisional,
@@ -83,7 +81,7 @@ fun CierreScreen(vm: TareoViewModel, onReportar: (Long) -> Unit, onConsolidado: 
                     Column(horizontalAlignment = Alignment.End) {
                         Text(
                             if (f.horas().isEmpty()) "—" else f.horas(),
-                            color = NavyPrimary, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold,
+                            color = Tinta, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold,
                         )
                         if (!completo) {
                             Text("provisional", style = MaterialTheme.typography.labelSmall, color = Provisional, fontWeight = FontWeight.Bold)
@@ -102,11 +100,11 @@ fun CierreScreen(vm: TareoViewModel, onReportar: (Long) -> Unit, onConsolidado: 
             TarjetaInfo {
                 Text("Pendientes", style = MaterialTheme.typography.labelMedium, color = TextoSecundario, fontWeight = FontWeight.Bold)
                 Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (pendientes == 1) "1 registro por completar" else "$pendientes registros por completar", color = NavyPrimary)
+                    Text(if (pendientes == 1) "1 registro por completar" else "$pendientes registros por completar", color = Tinta)
                     if (pendientes > 0) EstadoChip("Pendiente", Provisional)
                 }
             }
-            Text("Las horas extra se registran como ejecutadas, sin aprobación.", style = MaterialTheme.typography.bodySmall, color = Blanco)
+            Text("Las horas extra se registran como ejecutadas, sin aprobación.", style = MaterialTheme.typography.bodySmall, color = TextoSecundario)
             ResumenTurno(filas)
         }
     }
@@ -150,10 +148,10 @@ private fun exportarXlsx(ctx: Context, fecha: LocalDate, filas: List<FilaCierre>
 private fun ResumenTurno(filas: List<FilaCierre>) {
     fun hm(min: Long) = "${min / 60} h ${min % 60} min"
     fun hora(t: java.time.LocalDateTime?) = t?.toLocalTime()?.toString() ?: "—"
-    Text("Resumen del turno", color = Blanco, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+    Text("Resumen del turno", color = Tinta, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text("TRABAJADOR · INGRESO → SALIDA", style = MaterialTheme.typography.labelSmall, color = Blanco, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
-        Text("NETO", style = MaterialTheme.typography.labelSmall, color = Blanco, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
+        Text("TRABAJADOR · INGRESO → SALIDA", style = MaterialTheme.typography.labelSmall, color = TextoSecundario, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
+        Text("NETO", style = MaterialTheme.typography.labelSmall, color = TextoSecundario, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
     }
     TarjetaInfo {
         filas.forEachIndexed { i, f ->
@@ -161,8 +159,8 @@ private fun ResumenTurno(filas: List<FilaCierre>) {
             val c = f.asistencia.computo
             val extra = c?.let { it.extraMin + it.horasExtraMin } ?: 0L
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
-                Text(f.trabajador.nombres, color = NavyPrimary, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text(if (c == null) "—" else hm(c.ordinariosMin), color = NavyPrimary, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                Text(f.trabajador.nombres, color = Tinta, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(if (c == null) "—" else hm(c.ordinariosMin), color = Tinta, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
             }
             Text(
                 "${hora(f.asistencia.ingresoReal)} → ${hora(f.asistencia.salidaReal)}" + (c?.let { " · desc. ${it.refrigerioMin} min" } ?: ""),
@@ -170,11 +168,11 @@ private fun ResumenTurno(filas: List<FilaCierre>) {
             )
             when {
                 f.trabajador.estado != EstadoRegistro.CONFIRMADO ->
-                    Text("Alta pendiente", style = MaterialTheme.typography.bodySmall, color = NavyPrimary, fontWeight = FontWeight.ExtraBold)
+                    Text("Alta pendiente", style = MaterialTheme.typography.bodySmall, color = Tinta, fontWeight = FontWeight.ExtraBold)
                 extra > 0 ->
-                    Text("Horas extra registradas · ${hm(extra)}", style = MaterialTheme.typography.bodySmall, color = NavyPrimary, fontWeight = FontWeight.ExtraBold)
+                    Text("Horas extra registradas · ${hm(extra)}", style = MaterialTheme.typography.bodySmall, color = Tinta, fontWeight = FontWeight.ExtraBold)
             }
         }
     }
-    Text("Revisión [N.º] · Responsable [Nombre] · los pendientes salen marcados", style = MaterialTheme.typography.bodySmall, color = Blanco)
+    Text("Revisión [N.º] · Responsable [Nombre] · los pendientes salen marcados", style = MaterialTheme.typography.bodySmall, color = TextoSecundario)
 }

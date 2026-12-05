@@ -20,7 +20,7 @@ import dev.aron.tareo.ui.componentes.CampoConEtiqueta
 import dev.aron.tareo.ui.componentes.TarjetaInfo
 import dev.aron.tareo.ui.theme.Error
 import dev.aron.tareo.ui.theme.VerdeAzulado
-import dev.aron.tareo.ui.theme.NavyPrimary
+import dev.aron.tareo.ui.theme.Tinta
 import dev.aron.tareo.ui.theme.TextoSecundario
 
 private const val SIN_DATO = "—"
@@ -67,8 +67,8 @@ fun RevisionIncidenciaScreen(
                 Text("Se conserva en el historial", color = TextoSecundario, style = MaterialTheme.typography.bodySmall)
             }
             TarjetaInfo(Modifier.weight(1f)) {
-                Text("VALOR VIGENTE", color = NavyPrimary, style = MaterialTheme.typography.labelSmall)
-                Text(SIN_DATO, color = NavyPrimary, fontWeight = FontWeight.Bold)
+                Text("VALOR VIGENTE", color = Tinta, style = MaterialTheme.typography.labelSmall)
+                Text(SIN_DATO, color = Tinta, fontWeight = FontWeight.Bold)
             }
         }
         TarjetaInfo {
