@@ -57,7 +57,10 @@ private suspend fun <T> intentar(bloque: suspend () -> UiEstado<T>): UiEstado<T>
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
-class IdentificacionViewModel @Inject constructor(trabajadores: TrabajadorRepositorio) : ViewModel() {
+class IdentificacionViewModel @Inject constructor(
+    trabajadores: TrabajadorRepositorio,
+    private val reconocedor: ReconocedorRostro,
+) : ViewModel() {
     private val identificar = IdentificarTrabajador(trabajadores)
 
     private val _consulta = MutableStateFlow("")
@@ -65,6 +68,16 @@ class IdentificacionViewModel @Inject constructor(trabajadores: TrabajadorReposi
 
     private val _seleccionado = MutableStateFlow<Trabajador?>(null)
     val seleccionado: StateFlow<Trabajador?> = _seleccionado.asStateFlow()
+
+    /** null = aún no hay foto; lista vacía = foto sin coincidencia (o sin rostro). */
+    private val _sugerencias = MutableStateFlow<List<Sugerencia>?>(null)
+    val sugerencias: StateFlow<List<Sugerencia>?> = _sugerencias.asStateFlow()
+
+    private val _analizando = MutableStateFlow(false)
+    val analizando: StateFlow<Boolean> = _analizando.asStateFlow()
+
+    private val _busquedaManual = MutableStateFlow(false)
+    val busquedaManual: StateFlow<Boolean> = _busquedaManual.asStateFlow()
 
     val resultados: StateFlow<UiEstado<List<Trabajador>>> = _consulta
         .flatMapLatest { q -> flow { emit(UiEstado.Loading); emit(intentar { UiEstado.Success(identificar.buscar(q)) }) } }
@@ -76,6 +89,21 @@ class IdentificacionViewModel @Inject constructor(trabajadores: TrabajadorReposi
     }
 
     fun seleccionar(t: Trabajador) { _seleccionado.value = t }
+
+    fun analizarFoto(foto: Bitmap) = viewModelScope.launch {
+        _analizando.value = true
+        _busquedaManual.value = false
+        _sugerencias.value = try {
+            reconocedor.sugerir(foto)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            emptyList() // fallo del reconocedor = sin coincidencia, no error para el usuario
+        }
+        _analizando.value = false
+    }
+
+    fun activarBusquedaManual() { _busquedaManual.value = true }
 }
 
 // ---------------------------------------------------------------- Captura
