@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Tareo en obra · app Android (Kotlin) · arquitectura inicial",
+    "subtitle": "Demo offline con SQLite local · CT-131",
+    "output": ".archify/architecture-tareo-app-20261205-170000/architecture-tareo-app.html",
+    "quality_profile": "showcase"
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    { "id": "operario", "type": "external", "label": "Encargado / operario", "sublabel": "Tablet o celular Android", "icon": "person" },
+    { "id": "ui", "type": "frontend", "label": "UI Jetpack Compose", "sublabel": "16 pantallas CT-131", "tag": "Material 3" },
+    { "id": "vm", "type": "frontend", "label": "ViewModels", "sublabel": "StateFlow por pantalla" },
+    { "id": "uc", "type": "backend", "label": "Casos de uso", "sublabel": "asistencia, tolerancia, cómputo" },
+    { "id": "config", "type": "backend", "label": "Configuración de jornada", "sublabel": "turnos, refrigerio, ±5 min" },
+    { "id": "repo", "type": "backend", "label": "Repositorios", "sublabel": "interfaces + implementación" },
+    { "id": "room", "type": "database", "label": "Room / SQLite", "sublabel": "tareo.db local", "tag": "offline" },
+    { "id": "files", "type": "cloud", "label": "Almacenamiento de evidencias", "sublabel": "fotos con marca de agua" },
+    { "id": "camara", "type": "external", "label": "Cámara", "sublabel": "CameraX" },
+    { "id": "voz", "type": "external", "label": "Dictado por voz", "sublabel": "SpeechRecognizer" },
+    { "id": "ia", "type": "security", "label": "Sugerencia de identidad", "sublabel": "demo: mock local", "tag": "IA asiste" },
+    { "id": "excel", "type": "backend", "label": "Exportador Excel", "sublabel": "horas decimales" },
+    { "id": "compartir", "type": "external", "label": "WhatsApp / correo", "sublabel": "Intents ACTION_SEND" }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Dispositivo Android · sin red en la demo", "wraps": ["ui", "vm", "uc", "config", "repo", "room", "files", "excel"] },
+    { "kind": "security-group", "label": "Permisos: cámara, micrófono", "wraps": ["camara", "voz"] }
+  ],
+  "connections": [
+    { "id": "op-ui", "from": "operario", "to": "ui", "label": "toca", "variant": "emphasis" },
+    { "id": "ui-vm", "from": "ui", "to": "vm", "label": "eventos" },
+    { "id": "vm-uc", "from": "vm", "to": "uc", "label": "comandos" },
+    { "id": "uc-config", "from": "uc", "to": "config", "label": "reglas", "variant": "dashed" },
+    { "id": "uc-repo", "from": "uc", "to": "repo", "label": "persiste" },
+    { "id": "repo-room", "from": "repo", "to": "room", "label": "SQL" },
+    { "id": "cam-files", "from": "camara", "to": "files", "label": "foto", "variant": "dashed" },
+    { "id": "ui-cam", "from": "ui", "to": "camara", "label": "captura" },
+    { "id": "voz-vm", "from": "voz", "to": "vm", "label": "texto dictado", "variant": "dashed" },
+    { "id": "vm-ia", "from": "vm", "to": "ia", "label": "sugiere", "variant": "security" },
+    { "id": "repo-excel", "from": "repo", "to": "excel", "label": "consulta", "variant": "dashed" },
+    { "id": "excel-share", "from": "excel", "to": "compartir", "label": "adjunta", "variant": "emphasis" },
+    { "id": "ui-share", "from": "ui", "to": "compartir", "label": "comprobante", "variant": "dashed" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Capas", "items": ["UI → ViewModel → casos de uso → repositorio → Room", "Sin llamadas de red en la demo"] },
+    { "dot": "emerald", "title": "Datos", "items": ["Room sobre SQLite local", "Hora original nunca se modifica", "Tolerancia solo afecta el cómputo"] },
+    { "dot": "rose", "title": "Riesgos iniciales", "items": ["Foto de cuadrilla: permisos y tamaño", "IA de identidad: mock en demo, sin modelo real", "Dictado: idioma es-PE sin garantía offline"] }
+  ]
+}
