@@ -45,6 +45,7 @@ import dev.aron.tareo.ui.pantallas.EppScreen
 import dev.aron.tareo.ui.pantallas.IdentificacionScreen
 import dev.aron.tareo.ui.pantallas.RegistroProvisionalScreen
 import dev.aron.tareo.ui.pantallas.CierreScreen
+import dev.aron.tareo.ui.pantallas.ConfiguracionJornadaScreen
 import dev.aron.tareo.ui.pantallas.InformacionLaboralScreen
 import dev.aron.tareo.ui.pantallas.InicioScreen
 import dev.aron.tareo.ui.pantallas.RegistroPersonalScreen
@@ -79,6 +80,7 @@ fun TareoNavHost() {
                 onRegistro = { nav.navigate("registroPersonal") },
                 onCapturar = { nav.navigate("identificacion/${it.name}") },
                 onCierre = { nav.navigate("cierre") },
+                onConfiguracion = { nav.navigate("configuracion") },
                 onAlertas = {
                     alertasVm.limpiarError()
                     nav.navigate("alertas")
@@ -89,6 +91,7 @@ fun TareoNavHost() {
                 },
             )
         }
+        composable("configuracion") { ConfiguracionJornadaScreen(onVolver = volver) }
         composable("registroPersonal") {
             RegistroPersonalScreen(
                 vm = vm,
