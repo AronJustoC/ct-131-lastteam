@@ -1,6 +1,9 @@
 package dev.aron.tareo.ui.pantallas
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import dev.aron.tareo.ui.theme.RadioTarjeta
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
@@ -39,7 +42,7 @@ fun InicioScreen(
     val provisionales = trabajadores.count { it.estado == EstadoRegistro.PROVISIONAL }
     val abiertas = asistencias.count { it.salidaReal == null }
 
-    PantallaBase(kicker = "Control de asistencia", titulo = "Main", onVolver = null) {
+    PantallaBase(kicker = "Control de asistencia", titulo = "Inicio", onVolver = null) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val n = trabajadores.size
             EstadoChip(if (n == 1) "1 trabajador" else "$n trabajadores", VerdeAzulado)
@@ -55,8 +58,8 @@ fun InicioScreen(
 
 @Composable
 private fun Accion(titulo: String, detalle: String, onClick: () -> Unit) {
-    TarjetaInfo(modifier = Modifier.clickable(onClick = onClick)) {
-        Text(titulo, style = MaterialTheme.typography.titleMedium, color = NavyPrimary, fontWeight = FontWeight.SemiBold)
+    TarjetaInfo(modifier = Modifier.clip(RoundedCornerShape(RadioTarjeta)).clickable(onClick = onClick)) {
+        Text(titulo, style = MaterialTheme.typography.titleMedium, color = NavyPrimary, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(4.dp))
         Text(detalle, style = MaterialTheme.typography.bodyMedium, color = TextoSecundario)
     }

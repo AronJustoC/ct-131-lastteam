@@ -10,6 +10,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.graphicsLayer
@@ -79,7 +80,7 @@ private fun BotonPill(
         colors = colores,
         interactionSource = fuente,
     ) {
-        Text(text = texto, style = MaterialTheme.typography.labelLarge)
+        Text(text = texto, style = MaterialTheme.typography.titleMedium)
     }
 }
 
@@ -144,7 +145,7 @@ fun EstadoChip(
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(RadioPequeno),
-        color = color.copy(alpha = 0.12f),
+        color = Superficie.copy(alpha = 0.92f),
         contentColor = color,
     ) {
         Text(
@@ -163,9 +164,8 @@ fun TarjetaInfo(
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(RadioTarjeta),
-        color = Superficie,
+        color = Superficie.copy(alpha = 0.92f),
         border = BorderStroke(0.5.dp, Borde),
-        shadowElevation = 2.dp,
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -181,22 +181,31 @@ fun CampoConEtiqueta(
     onValor: (String) -> Unit,
     error: String?,
     modifier: Modifier = Modifier,
+    /** Campo copiado/solo lectura: fondo gris claro y nota a la derecha. */
+    nota: String? = null,
 ) {
+    val fondoCampo = if (nota != null) Color(0xFFEEF2F7) else Superficie.copy(alpha = 0.92f)
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
             text = etiqueta,
-            style = MaterialTheme.typography.labelLarge,
-            color = NavyPrimary,
+            style = MaterialTheme.typography.labelSmall,
+            color = Color.White,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
         )
-        Spacer(modifier = Modifier.height(6.dp))
+        Spacer(modifier = Modifier.height(4.dp))
         OutlinedTextField(
             value = valor,
             onValueChange = onValor,
             modifier = Modifier.fillMaxWidth(),
             isError = error != null,
             singleLine = true,
+            readOnly = nota != null,
+            trailingIcon = nota?.let { n -> { Text(n, style = MaterialTheme.typography.labelSmall, color = TextoSecundario, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) } },
             shape = RoundedCornerShape(RadioMedio),
             colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = fondoCampo,
+                unfocusedContainerColor = fondoCampo,
+                errorContainerColor = fondoCampo,
                 focusedBorderColor = NavyPrimary,
                 unfocusedBorderColor = Borde,
                 errorBorderColor = Error,
@@ -209,6 +218,45 @@ fun CampoConEtiqueta(
                 color = Error,
                 style = MaterialTheme.typography.bodySmall,
             )
+        }
+    }
+}
+
+/** Select tipo dropdown (canvas): valor actual con flecha, menú con opciones. */
+@Composable
+fun SelectorConEtiqueta(
+    etiqueta: String,
+    seleccion: String,
+    opciones: List<String>,
+    onSeleccion: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var abierto by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    Column(modifier = modifier.fillMaxWidth()) {
+        Text(etiqueta, style = MaterialTheme.typography.labelSmall, color = Color.White,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+        Spacer(modifier = Modifier.height(4.dp))
+        Box {
+            Surface(
+                onClick = { abierto = true },
+                modifier = Modifier.fillMaxWidth().height(56.dp),
+                shape = RoundedCornerShape(RadioMedio),
+                color = Superficie.copy(alpha = 0.92f),
+                border = BorderStroke(1.dp, Borde),
+            ) {
+                androidx.compose.foundation.layout.Row(
+                    Modifier.padding(horizontal = 12.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                ) {
+                    Text(seleccion, Modifier.weight(1f), color = NavyPrimary, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+                    Text("▼", color = TextoSecundario, style = MaterialTheme.typography.labelSmall)
+                }
+            }
+            androidx.compose.material3.DropdownMenu(expanded = abierto, onDismissRequest = { abierto = false }) {
+                opciones.forEachIndexed { i, o ->
+                    androidx.compose.material3.DropdownMenuItem(text = { Text(o) }, onClick = { abierto = false; onSeleccion(i) })
+                }
+            }
         }
     }
 }

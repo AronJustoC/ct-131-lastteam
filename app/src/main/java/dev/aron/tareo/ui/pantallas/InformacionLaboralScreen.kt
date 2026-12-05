@@ -1,6 +1,31 @@
 package dev.aron.tareo.ui.pantallas
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import dev.aron.tareo.ui.theme.Borde
+import dev.aron.tareo.ui.theme.RadioGrande
+import dev.aron.tareo.ui.theme.RadioMedio
+import dev.aron.tareo.ui.theme.RadioPequeno
+import dev.aron.tareo.ui.theme.Superficie
+import dev.aron.tareo.ui.theme.TextoSecundario
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,11 +50,11 @@ fun InformacionLaboralScreen(vm: TareoViewModel, trabajadorId: Long, onVolver: (
     var intento by rememberSaveable { mutableStateOf(false) }
 
     PantallaBase(
-        kicker = "Información laboral",
-        titulo = trabajador?.let { "${it.nombres} ${it.apellidos}" } ?: "Información laboral",
+        kicker = "Paso 2 de 2",
+        titulo = "Información laboral",
         onVolver = onVolver,
         cta = {
-            BotonPrimario("Guardar información laboral", onClick = {
+            BotonPrimario("Guardar ficha", onClick = {
                 intento = true
                 val e = especialidad
                 val r = rango
@@ -37,17 +62,69 @@ fun InformacionLaboralScreen(vm: TareoViewModel, trabajadorId: Long, onVolver: (
             })
         },
     ) {
+        trabajador?.let {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(RadioGrande),
+                color = Superficie.copy(alpha = 0.92f),
+                border = BorderStroke(1.dp, Borde),
+            ) {
+                Text(
+                    "${it.nombres} ${it.apellidos}",
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = NavyPrimary,
+                )
+            }
+        }
         Column {
-            Text("Especialidad", style = MaterialTheme.typography.labelLarge, color = NavyPrimary)
-            Especialidades.TODAS.forEach { OpcionRadio(it, especialidad == it) { especialidad = it } }
+            Text("Especialidad", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color.White, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+            Spacer(Modifier.height(4.dp))
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(RadioGrande),
+                color = Superficie.copy(alpha = 0.92f),
+                border = BorderStroke(1.dp, Borde),
+            ) {
+                Column(Modifier.padding(horizontal = 14.dp, vertical = 4.dp)) {
+                    Especialidades.TODAS.forEach { OpcionRadio(it, especialidad == it) { especialidad = it } }
+                }
+            }
             if (intento && especialidad == null) Text("Selecciona una especialidad", color = Error, style = MaterialTheme.typography.bodySmall)
         }
         Column {
-            Text("Rango", style = MaterialTheme.typography.labelLarge, color = NavyPrimary)
-            Rango.entries.forEach { r ->
-                OpcionRadio(r.name.lowercase().replaceFirstChar { it.uppercase() }, rango == r) { rango = r }
+            Text("Rango", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color.White, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+            Spacer(Modifier.height(4.dp))
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(RadioMedio),
+                color = Superficie.copy(alpha = 0.92f),
+                border = BorderStroke(1.dp, Borde),
+            ) {
+                Row(Modifier.padding(3.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Rango.entries.forEach { r ->
+                        val sel = rango == r
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .clip(RoundedCornerShape(RadioPequeno))
+                                .background(if (sel) NavyPrimary else Superficie)
+                                .selectable(selected = sel, role = Role.RadioButton, onClick = { rango = r }),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                r.name.lowercase().replaceFirstChar { it.uppercase() },
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = if (sel) Superficie else NavyPrimary,
+                            )
+                        }
+                    }
+                }
             }
             if (intento && rango == null) Text("Selecciona un rango", color = Error, style = MaterialTheme.typography.bodySmall)
         }
+        Text("La obra se asigna al registrar asistencia, no en la ficha.", style = MaterialTheme.typography.bodySmall, color = androidx.compose.ui.graphics.Color.White)
     }
 }

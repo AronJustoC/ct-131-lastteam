@@ -48,7 +48,7 @@ fun CierreScreen(vm: TareoViewModel, onVolver: () -> Unit) {
             BotonPrimario("Exportar CSV", habilitado = filas.isNotEmpty(), onClick = { exportar(ctx, vm.hoy.toString(), filas) })
         },
     ) {
-        if (filas.isEmpty()) Text("Aún no hay asistencias hoy", color = TextoSecundario)
+        if (filas.isEmpty()) Text("Aún no hay asistencias hoy", color = androidx.compose.ui.graphics.Color.White)
         TarjetaInfo {
             filas.forEachIndexed { i, f ->
                 if (i > 0) HorizontalDivider(Modifier.padding(vertical = 8.dp))
