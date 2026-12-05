@@ -1,11 +1,9 @@
 <p align="center"><img src="https://raw.githubusercontent.com/AECODE-ConstruThon/correo-assets/main/encabezado-construthon.jpg" alt="ConstruThon: un edificio dibujado con letras y símbolos de código" width="100%"></p>
 
-# Nombre de tu proyecto
+# Tareo en obra
 
-> **ConstruThon 2026** · Equipo **CT-___** · _Nombre del equipo_
-> Escribe aquí en una sola frase qué hace tu solución y para quién.
-
-Este README es parte de la evaluación: el jurado y el agente revisor lo leen primero. Reemplaza cada texto en _cursiva_ por el tuyo y borra las indicaciones. Si una sección no aplica, escribe «No aplica» y explica por qué.
+> **ConstruThon 2026** · Equipo **CT-131**
+> Aplicación Android para registrar y verificar la asistencia de personal en obra.
 
 ## Antes de entregar
 
@@ -17,47 +15,43 @@ Este README es parte de la evaluación: el jurado y el agente revisor lo leen pr
 - [ ] Declaré la IA que usé y los componentes reutilizados (secciones 3 y 5).
 - [ ] Envié el formulario de entrega con el enlace de este repositorio.
 
-## 1. Problema e impacto — criterio A (25 puntos)
+## 1. Problema e impacto
 
-- **El problema real:** _¿Qué situación del sector AEC o de la educación tech digital resuelves? Que esté bien delimitada: dónde ocurre, a quién afecta._
-- **Para quién es:** _¿Quién usa la solución?_
-- **Qué cambia con ella:** _¿Qué hacía esa persona antes y qué hace ahora?_
+El equipo de obra registra ingresos y salidas en campo. Los apuntes dispersos dificultan verificar una marca y pueden perder la diferencia entre la hora observada y la hora usada para calcular el turno. Tareo en obra vincula cada marca a su evidencia fotográfica y conserva su hora real cuando se aplica la tolerancia del turno. El personal puede reportar discrepancias y el encargado revisa las alertas con un historial de cambios.
 
-## 2. Cómo probar la solución — criterio B (25 puntos)
+## 2. Cómo probar la solución
 
-- **Enlace o canal de prueba:** _URL, bot o formulario._
-- **Acceso:** _Si pide usuario o clave de prueba, ponlos aquí (solo datos de prueba, nunca reales)._
-- **Caso de uso principal, paso a paso:**
-  1. _Paso 1_
-  2. _Paso 2_
-  3. _Resultado que debe ver quien prueba_
-- **Qué hace la solución con la información:** _Avisa, recomienda, automatiza o guía una decisión. Mostrar datos en un tablero no basta._
-- **Ejecución local (opcional):** _Comandos para correrla, versión de las herramientas y qué variables de `.env.example` hay que completar._
+1. Instala el APK de depuración en un dispositivo Android con cámara. Registra o selecciona un trabajador ficticio y abre la captura de ingreso.
+2. Indica la obra, abre la cámara, concede el permiso y encuadra a una sola persona. Dispara y revisa las horas programada, real y computable. Prueba la previsualización en retrato y paisaje.
+3. Guarda la marca y usa la misma ficha para registrar una salida. Comprueba que el registro aparece en el cierre. La aplicación conserva la evidencia dentro de su almacenamiento privado.
 
-## 3. Uso de IA — criterio C (15 puntos)
+4. Abre **Registro de excepciones**, dicta o escribe una excepción y revisa la interpretación de cada trabajador antes de confirmar.
+5. Desde el cierre abre **Reportar disconformidad** para una asistencia. Comprueba en **Panel de alertas y observaciones** que el estado y su historial se guardan junto con el registro original.
 
-| Herramienta o modelo | Para qué se usa | Dónde corre |
+Compila con JDK 17 y Android SDK 37 mediante `./gradlew :app:assembleDemoDebug`. Instala el APK demo en un dispositivo Android y ejecuta `./scripts/reset-demo.sh` desde Bash con `adb` disponible. El [guion del turno nocturno](docs/qa/demo-turno-nocturno.md) contiene el checklist y los resultados esperados. Usa `./gradlew :app:connectedDemoDebugAndroidTest` para las pruebas instrumentadas con un dispositivo conectado.
+
+## 3. Uso de IA
+
+| Herramienta | Uso | Dónde corre |
 |---|---|---|
-| _Ej.: Claude, ChatGPT, Gemini u otra_ | _Ej.: clasificar reportes de obra_ | _Parte de la solución / apoyo para construirla_ |
+| Codex con Sol | Orquestación, captura de evidencia, parser e integración | Apoyo al desarrollo |
+| Codex con Luna | Pantallas de disconformidades y dictado, guion y QA | Apoyo al desarrollo |
+| SpeechRecognizer de Android | Convierte voz en texto cuando el dispositivo ofrece el servicio | Proveedor de reconocimiento del dispositivo |
 
-- **Flujos de automatización o agentes:** _Cuáles y qué hace cada uno. Se valoran dentro de este criterio (art. 7.1)._
-- **Cómo se verifica el resultado:** _De dónde sale cada resultado y cómo lo comprueba la persona (art. 2.3)._
-- **Quién decide al final:** _La solución fortalece el criterio profesional y no lo sustituye. Explica cómo queda la decisión en la persona._
+La persona selecciona al trabajador, revisa la foto y confirma la marca. Un parser local propone ajustes a partir del texto. El encargado confirma cada propuesta aplicable y puede revisar las ambigüedades antes de corregir el texto.
 
-## 4. Viabilidad — criterio D (10 puntos)
+## 4. Viabilidad
 
-- **Costo de operación:** _Estimado mensual, por uso o por usuario._
-- **Límites:** _Qué no hace todavía o dónde puede fallar._
-- **Datos necesarios:** _Qué datos requiere para funcionar de verdad y de dónde saldrían._
-- **Qué falta para un piloto:** _Los 3 pasos siguientes._
+La captura y el almacenamiento operan sin conexión ni costo por llamada. Se requiere cámara disponible y permiso de Android. El registro usa el reloj del dispositivo. La identificación del trabajador usa el flujo del #5. El operador encuadra a una sola persona e indica el responsable que se graba en la evidencia. El recorte automático queda disponible para cuando el flujo de identidad proporcione una región. El dictado depende del servicio del dispositivo y tiene entrada manual. El cierre disponible genera CSV. El XLSX del #7 y el comprobante del #8 están pendientes de integración. Un piloto necesita validar el reloj, los permisos y los flujos con su hardware.
 
 ## 5. Componentes reutilizados y licencias
 
-La solución se construye durante el hackathon (6.6). Se pueden reutilizar librerías abiertas y componentes propios previos, **declarados aquí**. El equipo responde por las licencias de lo que use (7.4).
-
-| Componente | Origen y licencia | ¿Existía antes del 5 de diciembre? |
+| Componente | Origen y licencia | Existía antes del reto |
 |---|---|---|
-| _Ej.: librería X_ | _Enlace y licencia_ | _Sí / No_ |
+| AndroidX Compose, Room y Lifecycle | AndroidX, Apache 2.0 | Sí |
+| AndroidX CameraX 1.4.2 | [AndroidX CameraX](https://developer.android.com/jetpack/androidx/releases/camera), Apache 2.0 | Sí |
+| AndroidX Test y JUnit 4 | AndroidX Test, Apache 2.0. JUnit 4, EPL 1.0 | Sí |
+| Hilt y Coroutines | Google y Kotlin, Apache 2.0 | Sí |
 
 ## 6. Equipo
 
