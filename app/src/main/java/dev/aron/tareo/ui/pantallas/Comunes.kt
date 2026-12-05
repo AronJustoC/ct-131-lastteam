@@ -1,6 +1,14 @@
 package dev.aron.tareo.ui.pantallas
 
 import androidx.compose.foundation.Image
+import android.os.Build
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.layout.fillMaxSize as fms
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
@@ -37,6 +45,7 @@ import dev.aron.tareo.ui.theme.NavyPrimary
 import dev.aron.tareo.ui.theme.TextoSecundario
 import dev.aron.tareo.ui.componentes.SuperficieTranslucida
 import dev.aron.tareo.ui.theme.VerdeAzulado
+import androidx.compose.ui.unit.sp
 
 @Composable
 fun LogoTareo(modifier: Modifier = Modifier) {
@@ -56,40 +65,60 @@ fun PantallaBase(
     cta: (@Composable () -> Unit)? = null,
     contenido: @Composable () -> Unit,
 ) {
+    Box(Modifier.fillMaxSize().background(NavyPrimary)) {
+    FondoFoto()
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Fondo)
             .systemBarsPadding()
             .imePadding(),
     ) {
-        SuperficieTranslucida(Modifier.fillMaxWidth()) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             LogoTareo()
             Spacer(Modifier.width(10.dp))
-            Text("Tareo en obra", style = MaterialTheme.typography.titleMedium, color = NavyPrimary, fontWeight = FontWeight.Bold)
+            Text("TAREO EN OBRA", style = MaterialTheme.typography.labelSmall, color = Color.White, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
             Spacer(Modifier.weight(1f))
-            if (onVolver != null) TextButton(onClick = onVolver, modifier = Modifier.heightIn(min = 48.dp)) { Text("Volver", color = NavyPrimary) }
-        }
+            if (onVolver != null) TextButton(onClick = onVolver, modifier = Modifier.heightIn(min = 48.dp)) { Text("Volver", color = Color.White) }
         }
         Column(
             modifier = Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+                .padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(kicker.uppercase(), style = MaterialTheme.typography.labelMedium, color = VerdeAzulado, fontWeight = FontWeight.Bold)
-            Text(titulo, style = MaterialTheme.typography.headlineSmall, color = NavyPrimary, fontWeight = FontWeight.Bold)
+            Column {
+                Text(kicker, style = MaterialTheme.typography.labelMedium, color = EyebrowClaro, fontWeight = FontWeight.Bold)
+                Text(titulo, style = MaterialTheme.typography.headlineMedium, color = Color.White, fontWeight = FontWeight.ExtraBold)
+            }
             contenido()
             Spacer(Modifier.height(8.dp))
         }
         if (cta != null) SuperficieTranslucida(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp)) { cta() }
+            Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) { cta() }
         }
+    }
+    }
+}
+
+// Verde azulado aclarado para contraste sobre el overlay navy.
+private val EyebrowClaro = Color(0xFF6FE0D2)
+
+/** Foto de cuadrilla: blur en API 31+; en 26-30 sin blur y overlay más opaco. */
+@Composable
+private fun FondoFoto() {
+    val blurOk = Build.VERSION.SDK_INT >= 31
+    Box(Modifier.fms().clipToBounds()) {
+        Image(
+            painter = painterResource(R.drawable.fondo_cuadrilla),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fms().then(if (blurOk) Modifier.graphicsLayer { scaleX = 1.1f; scaleY = 1.1f }.blur(18.dp) else Modifier),
+        )
+        Box(Modifier.fms().background(NavyPrimary.copy(alpha = if (blurOk) 0.62f else 0.78f)))
     }
 }
 
@@ -104,7 +133,7 @@ fun OpcionRadio(texto: String, seleccionada: Boolean, onClick: () -> Unit) {
     ) {
         RadioButton(selected = seleccionada, onClick = null)
         Spacer(Modifier.width(10.dp))
-        Text(texto, style = MaterialTheme.typography.bodyLarge, color = NavyPrimary)
+        Text(texto, style = MaterialTheme.typography.bodyMedium, color = NavyPrimary)
     }
 }
 

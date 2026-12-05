@@ -1,6 +1,17 @@
 package dev.aron.tareo.ui.pantallas
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import dev.aron.tareo.ui.componentes.SelectorConEtiqueta
+import dev.aron.tareo.ui.theme.Amarillo
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -25,6 +36,7 @@ import dev.aron.tareo.ui.componentes.BotonPrimario
 import dev.aron.tareo.ui.componentes.CampoConEtiqueta
 import dev.aron.tareo.ui.theme.Error
 import dev.aron.tareo.ui.theme.NavyPrimary
+import dev.aron.tareo.ui.theme.TextoSecundario
 
 @Composable
 fun RegistroPersonalScreen(vm: TareoViewModel, onVolver: () -> Unit, onGuardado: (Long) -> Unit) {
@@ -33,7 +45,7 @@ fun RegistroPersonalScreen(vm: TareoViewModel, onVolver: () -> Unit, onGuardado:
     var tipo by rememberSaveable { mutableStateOf(TipoDocumento.DNI) }
     var documento by rememberSaveable { mutableStateOf("") }
     var celular by rememberSaveable { mutableStateOf("") }
-    var mismoWhatsapp by rememberSaveable { mutableStateOf(false) }
+    var mismoWhatsapp by rememberSaveable { mutableStateOf(true) }
     var whatsapp by rememberSaveable { mutableStateOf("") }
     var correo by rememberSaveable { mutableStateOf("") }
     var intento by rememberSaveable { mutableStateOf(false) }
@@ -48,11 +60,11 @@ fun RegistroPersonalScreen(vm: TareoViewModel, onVolver: () -> Unit, onGuardado:
     val eCorreo = Validadores.correo(correo).takeIf { intento }
 
     PantallaBase(
-        kicker = "Registro de personal",
-        titulo = "Datos del trabajador",
+        kicker = "Paso 1 de 2",
+        titulo = "Registro de personal",
         onVolver = onVolver,
         cta = {
-            BotonPrimario("Guardar y continuar", onClick = {
+            BotonPrimario("Continuar a información laboral", onClick = {
                 intento = true
                 val ok = listOf(
                     Validadores.textoRequerido(apellidos), Validadores.textoRequerido(nombres),
@@ -81,28 +93,47 @@ fun RegistroPersonalScreen(vm: TareoViewModel, onVolver: () -> Unit, onGuardado:
             })
         },
     ) {
-        CampoConEtiqueta("Apellidos", apellidos, { apellidos = it }, eApellidos)
-        CampoConEtiqueta("Nombres", nombres, { nombres = it }, eNombres)
-        Column {
-            Text("Tipo de documento", style = MaterialTheme.typography.labelLarge, color = NavyPrimary)
-            TipoDocumento.entries.forEach {
-                OpcionRadio(it.etiqueta, tipo == it) { tipo = it }
-            }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            CampoConEtiqueta("Apellidos", apellidos, { apellidos = it }, eApellidos, Modifier.weight(1f))
+            CampoConEtiqueta("Nombres", nombres, { nombres = it }, eNombres, Modifier.weight(1f))
         }
-        CampoConEtiqueta("Número de documento", documento, { documento = it }, eDoc)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SelectorConEtiqueta(
+                "Tipo de documento", tipo.etiqueta, TipoDocumento.entries.map { it.etiqueta },
+                { tipo = TipoDocumento.entries[it] }, Modifier.weight(1f),
+            )
+            CampoConEtiqueta("Número de documento", documento, { documento = it }, eDoc, Modifier.weight(1f))
+        }
         CampoConEtiqueta("Celular para llamadas", celular, { celular = it }, eCelular)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(checked = mismoWhatsapp, onCheckedChange = { mismoWhatsapp = it })
+            Checkbox(
+                checked = mismoWhatsapp, onCheckedChange = { mismoWhatsapp = it },
+                colors = CheckboxDefaults.colors(checkedColor = Amarillo, checkmarkColor = NavyPrimary, uncheckedColor = Color.White),
+            )
             Spacer(Modifier.width(4.dp))
-            Text("Mi número de WhatsApp es el mismo que mi número de celular", color = NavyPrimary, style = MaterialTheme.typography.bodyMedium)
+            Text("Mi número de WhatsApp es el mismo que mi número de celular", color = Color.White, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
         }
         CampoConEtiqueta(
             "Celular para WhatsApp",
             whatsappEfectivo,
             { if (!mismoWhatsapp) whatsapp = it },
             eWhatsapp,
+            nota = if (mismoWhatsapp) "Copiado del celular" else null,
         )
-        CampoConEtiqueta("Correo", correo, { correo = it }, eCorreo)
+        CampoConEtiqueta("Correo electrónico", correo, { correo = it }, eCorreo)
+        Column {
+            Text("Fotos de referencia", style = MaterialTheme.typography.labelSmall, color = Color.White, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(4.dp))
+            // Solo visual: sin captura todavía.
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("Frontal", "Perfil izquierdo", "Perfil derecho").forEach {
+                    Box(
+                        Modifier.weight(1f).height(96.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFFDCE3EC)).padding(8.dp, 10.dp),
+                        contentAlignment = Alignment.BottomStart,
+                    ) { Text(it, style = MaterialTheme.typography.labelSmall, color = Color(0xFF3A4658), fontWeight = FontWeight.Bold) }
+                }
+            }
+        }
         errorGuardado?.let {
             Text(it, color = Error, style = MaterialTheme.typography.bodySmall)
             Spacer(Modifier.height(4.dp))
