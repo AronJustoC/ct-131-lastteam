@@ -27,7 +27,10 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import dev.aron.tareo.domain.Movimiento
 import dev.aron.tareo.ui.TareoViewModel
-import dev.aron.tareo.ui.pantallas.CapturarAsistenciaScreen
+import dev.aron.tareo.ui.pantallas.CapturaScreen
+import dev.aron.tareo.ui.pantallas.EppScreen
+import dev.aron.tareo.ui.pantallas.IdentificacionScreen
+import dev.aron.tareo.ui.pantallas.RegistroProvisionalScreen
 import dev.aron.tareo.ui.pantallas.CierreScreen
 import dev.aron.tareo.ui.pantallas.InformacionLaboralScreen
 import dev.aron.tareo.ui.pantallas.InicioScreen
@@ -58,7 +61,7 @@ fun TareoNavHost() {
             InicioScreen(
                 vm = vm,
                 onRegistro = { nav.navigate("registroPersonal") },
-                onCapturar = { nav.navigate("capturar/${it.name}") },
+                onCapturar = { nav.navigate("identificacion/${it.name}") },
                 onCierre = { nav.navigate("cierre") },
             )
         }
@@ -83,11 +86,41 @@ fun TareoNavHost() {
             )
         }
         composable(
-            "capturar/{movimiento}",
+            "identificacion/{movimiento}",
             arguments = listOf(navArgument("movimiento") { type = NavType.StringType }),
         ) { entrada ->
             val mov = Movimiento.valueOf(entrada.arguments?.getString("movimiento") ?: Movimiento.INGRESO.name)
-            CapturarAsistenciaScreen(vm = vm, movimiento = mov, onVolver = volver)
+            IdentificacionScreen(
+                movimiento = mov,
+                onVolver = volver,
+                onConfirmar = { id -> nav.navigate("capturar/${mov.name}/$id") },
+                onProvisional = { nav.navigate("provisional") },
+            )
+        }
+        composable(
+            "capturar/{movimiento}/{trabajadorId}",
+            arguments = listOf(
+                navArgument("movimiento") { type = NavType.StringType },
+                navArgument("trabajadorId") { type = NavType.LongType },
+            ),
+        ) { entrada ->
+            val mov = Movimiento.valueOf(entrada.arguments?.getString("movimiento") ?: Movimiento.INGRESO.name)
+            CapturaScreen(
+                movimiento = mov,
+                onVolver = volver,
+                onGuardado = { asistenciaId ->
+                    if (mov == Movimiento.INGRESO) irAEpp(nav, asistenciaId) else nav.popBackStack("inicio", inclusive = false)
+                },
+            )
+        }
+        composable("provisional") {
+            RegistroProvisionalScreen(onVolver = volver, onGuardado = { irAEpp(nav, it) })
+        }
+        composable(
+            "epp/{asistenciaId}",
+            arguments = listOf(navArgument("asistenciaId") { type = NavType.LongType }),
+        ) {
+            EppScreen(onVolver = volver, onGuardado = { nav.popBackStack("inicio", inclusive = false) })
         }
         composable("cierre") { CierreScreen(vm = vm, onVolver = volver) }
     }
@@ -97,3 +130,6 @@ fun TareoNavHost() {
     }
     }
 }
+
+private fun irAEpp(nav: androidx.navigation.NavController, asistenciaId: Long) =
+    nav.navigate("epp/$asistenciaId") { popUpTo("inicio") }

@@ -66,7 +66,6 @@ fun PantallaBase(
     contenido: @Composable () -> Unit,
 ) {
     Box(Modifier.fillMaxSize().background(NavyPrimary)) {
-    FondoFoto()
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -107,21 +106,6 @@ fun PantallaBase(
 // Verde azulado aclarado para contraste sobre el overlay navy.
 private val EyebrowClaro = Color(0xFF6FE0D2)
 
-/** Foto de cuadrilla: blur en API 31+; en 26-30 sin blur y overlay más opaco. */
-@Composable
-private fun FondoFoto() {
-    val blurOk = Build.VERSION.SDK_INT >= 31
-    Box(Modifier.fms().clipToBounds()) {
-        Image(
-            painter = painterResource(R.drawable.fondo_cuadrilla),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fms().then(if (blurOk) Modifier.graphicsLayer { scaleX = 1.1f; scaleY = 1.1f }.blur(18.dp) else Modifier),
-        )
-        Box(Modifier.fms().background(NavyPrimary.copy(alpha = if (blurOk) 0.62f else 0.78f)))
-    }
-}
-
 @Composable
 fun OpcionRadio(texto: String, seleccionada: Boolean, onClick: () -> Unit) {
     Row(
@@ -142,5 +126,15 @@ fun FilaDato(etiqueta: String, valor: String) {
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(etiqueta, color = TextoSecundario, style = MaterialTheme.typography.bodyMedium)
         Text(valor, color = NavyPrimary, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+/** Pinta Loading / Error y delega el contenido en Success. */
+@Composable
+fun <T> ContenidoEstado(estado: dev.aron.tareo.ui.UiEstado<T>, contenido: @Composable (T) -> Unit) {
+    when (estado) {
+        dev.aron.tareo.ui.UiEstado.Loading -> Text("Cargando…", color = Color.White, style = MaterialTheme.typography.bodyLarge)
+        is dev.aron.tareo.ui.UiEstado.Error -> Text(estado.mensaje, color = Color.White, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+        is dev.aron.tareo.ui.UiEstado.Success -> contenido(estado.datos)
     }
 }
